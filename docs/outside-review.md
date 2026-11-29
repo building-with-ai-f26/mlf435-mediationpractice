@@ -92,11 +92,21 @@ What to improve:
 Please answer in a sentence or two each. Honest and critical is more useful than polite.
 
 1. **Do the residents sound like real students?** Which lines sounded real and which sounded like a robot?
+Overall it did sound like real students, some of them did feel a little generic with the way things were phrased, but I feel like it has to be that way for these concerns. The responses and the sentiment provided are accurate from what I've seen from students in the past.
+
 2. **Is the feedback fair?** For each sample, does the score match how you would rate that RA? Is anything marked wrong or missing?
+The feedback overall seems fair, I think the delineation of Sample 1 and 2 might not matter as much when it comes to having the residents share out since we normally go straight to a solution to just talk about what is on the living agreement with the residents and how they want to mediate that out, but overall the feedback makes sense. I might not rate example number 2 on a 9/15 since they were still able to get to a solution and that is the most important part, but also understand how that could have been gotten.
+
 3. **Is the feedback specific enough to act on?** Would "What to improve" change what you do in your next real mediation, or is it generic?
+
+The feedback is specific and action-oriented which is good since it makes it possible to directly know what to do in these cases. I think it would push me to focus on asking residents to share a little bit more before jumping into a solution immediately.
+
 4. **What is missing?** Is there something a real RA mediation needs that the checklist or the residents never test?
+
+There are situations in which sometimes one of the residents refuses to budge, or specific policies that we can't mediate around, such as quiet hours starting at 11PM on weekdays and 1AM weekends. So sometimes we end up having to force residents to agree to certain things because of policy and then navigate around that, such as quiet hours, or alcohol when folks are under 21, or prohibited items such as marijuana.
+
 5. **Would you use this to practice?** What would make you come back, and what would make you stop?
 
-Your role (for example "RA, 2nd year"): ______________________
+I might not on a regular basis since I feel like it gets the point across, but it does give some good practice when it comes to trying to navigate a disagreement in a very controlled argument.
 
-Your answers:
+Your role (for example "RA, 2nd year"): RA, 2nd Year
