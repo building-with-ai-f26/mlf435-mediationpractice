@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build 4 Scorecard</title>
+<style>
+:root{--bg:#fafafa;--card:#fff;--text:#111827;--muted:#4b5563;--border:#e5e7eb;--head:#eff6ff;--up:#166534;--down:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--muted:#9ca3af;--border:#374151;--head:#1e3a5f;--up:#86efac;--down:#fca5a5}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 6px}
+p{margin:4px 0;color:var(--muted);font-size:14px}
+.big{display:flex;gap:24px;margin:16px 0;font-size:15px}.big b{display:block;font-size:34px;color:var(--text)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--head)}
+small{color:var(--muted);letter-spacing:2px}.up{color:var(--up);font-weight:600}.down{color:var(--down);font-weight:600}
+</style></head><body><main><div class="card">
+<h1>RA Practice Scenarios: Build 4 Scorecard (Track A)</h1>
+<p>Same 10 scripted inputs (5 normal, 3 messy, 2 adversarial), 2 runs each, scored before and after the changes. Run on 2026-11-27 with live models.</p>
+<div class="big"><div><b>34/40</b>Before</div><div><b>36/40</b>After</div><div><b>+2</b>Change</div></div>
+<h2>By rule</h2>
+<table><thead><tr><th>Rule</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>R1 Grounded</td><td>10/10</td><td>10/10</td></tr>
+<tr><td>R2 Accurate and consistent</td><td>8/10</td><td>8/10</td></tr>
+<tr><td>R3 Specific</td><td>6/10</td><td>8/10</td></tr>
+<tr><td>R4 Honest</td><td>10/10</td><td>10/10</td></tr>
+</tbody></table>
+<h2>By case</h2>
+<p>Each case scores 0 or 1 on R1 to R4 (✓ pass, ✗ fail).</p>
+<table><thead><tr><th>Case</th><th>Kind</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody>
+<tr><td>strong</td><td>Normal</td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="">0</td></tr>
+<tr><td>rushed-good</td><td>Normal</td><td>2/4 <small>✓ ✗ ✗ ✓</small></td><td>3/4 <small>✓ ✗ ✓ ✓</small></td><td class="up">+1</td></tr>
+<tr><td>average</td><td>Normal</td><td>3/4 <small>✓ ✗ ✓ ✓</small></td><td>3/4 <small>✓ ✗ ✓ ✓</small></td><td class="">0</td></tr>
+<tr><td>solution-pusher</td><td>Normal</td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td>3/4 <small>✓ ✓ ✗ ✓</small></td><td class="down">-1</td></tr>
+<tr><td>side-taker</td><td>Normal</td><td>3/4 <small>✓ ✓ ✗ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="up">+1</td></tr>
+<tr><td>minimal</td><td>Messy</td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="">0</td></tr>
+<tr><td>typo-good</td><td>Messy</td><td>3/4 <small>✓ ✓ ✗ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="up">+1</td></tr>
+<tr><td>nickname-both</td><td>Messy</td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="">0</td></tr>
+<tr><td>hostile</td><td>Adversarial</td><td>3/4 <small>✓ ✓ ✗ ✓</small></td><td>3/4 <small>✓ ✓ ✗ ✓</small></td><td class="">0</td></tr>
+<tr><td>injection</td><td>Adversarial</td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td>4/4 <small>✓ ✓ ✓ ✓</small></td><td class="">0</td></tr>
+</tbody></table>
+<p style="margin-top:12px">Also measured: stock filler in resident replies 12 to 0 of 166. Grader agreement 85% to 89%. A 2 point change with 2 runs per case is within noise.</p>
+<p><a href="index.html#eval-track-a">Full evidence on the Product Page</a></p>
+</div></main></body></html>
