@@ -1001,3 +1001,10 @@ body.in-chat .chat-footer { display: flex; }
 .srow-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: var(--space-sm); }
 .srow-body .section-block { margin: 0; padding: var(--space-md); }
 .srow-body .btn { align-self: flex-start; }
+
+/* Debrief: how the residents felt (trust), shown whether or not a plan was reached */
+.trust-block { background: var(--system-bg); border: 1px solid var(--system-line); border-radius: 14px; padding: var(--space-md); margin-top: var(--space-md); }
+.trust-block.warm { background: #eef6ee; border-color: #cfe3cf; }
+.trust-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.trust-chip { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
+.trust-block p { font-size: 14px; margin: 4px 0 0; }

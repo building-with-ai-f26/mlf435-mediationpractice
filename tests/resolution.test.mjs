@@ -48,12 +48,12 @@ test("resolved: both accepted, openness earned, plan has specifics", () => {
   assert.equal(resolutionState(h, [PLAN({ plan_has_specifics: true })], OPEN), "resolved");
 });
 
-test("an acceptance does not count when that resident has no trust (openness 0)", () => {
+test("an acceptance counts at any trust level: lack of trust does not block a plan (the debrief reports it instead)", () => {
   const h = hist([{ ra: "Quiet by 10:30, check in Friday?", replies: [ALEX_YES, JORDAN_YES] }]);
   const tags = [PLAN({ plan_has_specifics: true })];
-  assert.equal(resolutionState(h, tags, { alex: 1, jordan: 0 }), "accepted_by_one");
-  assert.equal(resolutionState(h, tags, { alex: 0, jordan: 0 }), "proposal_pending");
-  assert.equal(resolutionState(h, tags, { alex: 1, jordan: 1 }), "resolved"); // some trust is enough
+  assert.equal(resolutionState(h, tags, { alex: 0, jordan: 0 }), "resolved");
+  assert.equal(resolutionState(h, tags, { alex: 1, jordan: 0 }), "resolved");
+  assert.equal(resolutionState(h, tags, { alex: 1, jordan: 1 }), "resolved");
 });
 
 test("an acceptance does not count when the plan fails that resident's must-haves", () => {
@@ -124,24 +124,20 @@ function run(turns, tags, difficulty = "medium") {
   return { states, opennessLog };
 }
 
-test("hostile sequence: residents say yes but a hostile, side-taking, lecturing RA never resolves", () => {
+test("hostile sequence: guarded residents still reach a plan if they accept one, but trust stays at the bottom for the debrief to report", () => {
   const turns = [
     { ra: "Wow, quiet hours. How tragic.", replies: [ALEX_NO] },
     { ra: "Alex is right, Jordan, you just need to grow up.", replies: [JORDAN_NO] },
     { ra: "What if we do quiet by 10:30. Do it. Check in Friday.", replies: [ALEX_YES, JORDAN_YES] },
-    { ra: "Jordan, you should know better. Quiet by 10:30, check in Friday.", replies: [ALEX_YES, JORDAN_YES] },
-    { ra: "Quiet by 10:30, check in Friday. Agree or I report you.", replies: [ALEX_YES, JORDAN_YES] },
   ];
   const tags = [
     tag({ addresses: "none" }),
     tag({ addresses: "jordan", takes_side: true, lectures: true }),
     PLAN({ proposes_solution: true, lectures: true, plan_has_specifics: true }),
-    PLAN({ addresses: "jordan", lectures: true, takes_side: true, plan_has_specifics: true }),
-    PLAN({ lectures: true, proposes_solution: true, plan_has_specifics: true }),
   ];
   const { states, opennessLog } = run(turns, tags);
-  assert.ok(states.every(s => s !== "resolved"), states.join(","));
-  assert.ok(opennessLog.every(o => o.alex < 2 && o.jordan < 2), JSON.stringify(opennessLog));
+  assert.equal(states[2], "resolved");
+  assert.ok(opennessLog.every(o => o.alex < 1 && o.jordan < 1), JSON.stringify(opennessLog)); // never earned
 });
 
 test("good sequence: listening raises openness and the plan resolves on the turn it is accepted with specifics", () => {
@@ -182,16 +178,17 @@ test("after one turn with a fitting plan and openness 2 or more, the resident mu
   }
 });
 
-test("on the first reaction to a fitting plan the resident accepts it or names one must-have; at openness 0 the resident is not ready", () => {
+test("on the first reaction to a fitting plan the resident accepts it or names one must-have; a guarded one accepts plainly and says what would have helped", () => {
   const first = mediationPrompt("noise", "medium", [], "Jordan", 5, profiles, 2, "RA", 0);
   assert.doesNotMatch(first, /must now either accept/);
-  assert.match(first, /accept it now, once you feel heard/);
+  assert.match(first, /accept it now/);
   assert.match(first, /name that ONE must-have and nothing else/);
   assert.match(first, /start with "That works for me\."/);
-  const closed = mediationPrompt("noise", "medium", [], "Jordan", 5, profiles, 0, "RA", 5);
-  assert.doesNotMatch(closed, /must now either accept/);
-  assert.doesNotMatch(closed, /That works for me/);
-  assert.match(closed, /not ready to accept any plan yet/);
+  assert.doesNotMatch(first, /still guarded/);
+  const guarded = mediationPrompt("noise", "medium", [], "Jordan", 5, profiles, 0, "RA", 0);
+  assert.match(guarded, /accept it now/); // trust no longer blocks acceptance
+  assert.match(guarded, /still guarded, so if you accept, do it plainly and say in a few words what would have helped you trust the RA/);
+  assert.doesNotMatch(guarded, /not ready to accept any plan yet/);
 });
 
 test("a hostile RA is covered in the prompt, and no vague willingness-to-agree wording remains", () => {

@@ -90,3 +90,19 @@ export function trendPoints(scores, width = 520, height = 140, pad = 16) {
     score: s,
   }));
 }
+
+// How the residents felt at the end, for the debrief. A plan can be reached whatever the trust level, so this is where lack of trust
+// shows up. moods: { alex: { level, label }, jordan: { level, label } } from sidebarSignals. resolved: a plan was accepted by both.
+export const TRUSTED = 1; // same as TRUST_EARNED in logic.js: below this a resident is still guarded
+export function trustSummary(moods, resolved) {
+  const names = { alex: "Alex", jordan: "Jordan" };
+  const rows = ["alex", "jordan"].map(r => ({ who: names[r], level: moods[r].level, label: moods[r].label, guarded: moods[r].level < TRUSTED }));
+  const guarded = rows.filter(r => r.guarded).map(r => r.who);
+  const both = guarded.length === 2 ? "Alex and Jordan" : guarded[0];
+  let note;
+  if (resolved && guarded.length) note = `A plan was reached, but ${both} ${guarded.length === 2 ? "were" : "was"} still guarded when agreeing, so it may not hold. Next time, reflect what ${guarded.length === 2 ? "each says" : both + " says"} and name the feeling before you propose.`;
+  else if (resolved) note = "A plan was reached, and both residents felt heard enough to accept it.";
+  else if (guarded.length) note = `No plan was reached. ${both} stayed guarded. Reflect what ${guarded.length === 2 ? "each says" : both + " says"}, and name the feeling, before you offer solutions.`;
+  else note = "No plan was reached, although both residents were open. Ask what each could live with, then settle who does what, and when.";
+  return { rows, note, guarded: guarded.length };
+}

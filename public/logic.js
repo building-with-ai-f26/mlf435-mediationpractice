@@ -274,7 +274,7 @@ export function updateOpenness(state, tags, difficulty) {
   // A proposal only costs trust when the resident has none yet AND the RA is telling, not asking. A proposal that invites
   // input ("does this work for you?") or comes after the RA earned any trust does not lower anyone.
   const invites = tags.open_question || tags.invites_to_share;
-  if (tags.proposes_solution && !invites) for (const r of addressed) if (state[r] < OPEN_ENOUGH) { delta[r] -= 1; lowered[r] = true; }
+  if (tags.proposes_solution && !invites) for (const r of addressed) if (state[r] < TRUST_EARNED) { delta[r] -= 1; lowered[r] = true; }
 
   for (const r of ["alex", "jordan"]) {
     next[r] = clamp(state[r] + delta[r]);
@@ -307,16 +307,16 @@ export function proposalStanding(history, tags = []) {
   return standing;
 }
 
-// A resident at this openness or more may accept a plan that keeps their must-haves. 1 means "starting to trust the RA":
-// trust has to be earned (a resident at 0 never accepts) but it does not have to be complete.
-export const OPEN_ENOUGH = 1;
+// Trust is earned by the RA (reflecting, validating) and shown in the sidebar and the feedback, but it does not block a plan: a resident
+// at any openness may accept a plan that keeps their must-haves. A resident below this level is "guarded", and the debrief says so.
+export const TRUST_EARNED = 1;
 
 // One of: "exploring", "proposal_pending", "accepted_by_one", "resolved".
 // exploring: no proposal is on the table. proposal_pending: one is, and fewer than one resident has accepted it
 // (also when both accepted but the RA has not yet pinned down what, when and a check-in).
 // accepted_by_one: exactly one resident accepted it. resolved: both accepted it, it has specifics.
-// A resident's acceptance counts only if that resident's openness is at least 2 and the proposal keeps their must-haves,
-// so a hostile, side-taking or lecturing RA (openness stays low) never resolves, whatever the residents say.
+// An acceptance counts only when the resident confirmed a plan that keeps their must-haves (the tagger's verdict) and has not taken it back.
+// Openness does not matter here: an RA who skips building trust can still reach a plan, and the feedback says the residents were guarded.
 export function resolutionState(history, tags = [], openness = {}) {
   const T = tags.length;
   if (!T || !tags[T - 1]?.proposal_on_table) return "exploring";
@@ -345,7 +345,6 @@ export function resolutionState(history, tags = [], openness = {}) {
       else if (g.plan_has_specifics && !g.meets_needs?.[r]) accepted[r] = false;
       else if (!confirms && (HEDGE.test(text) || text.includes("?"))) accepted[r] = false;
     }
-    accepted[r] = accepted[r] && (openness[r] ?? 0) >= OPEN_ENOUGH;
   }
   const count = Number(accepted.alex) + Number(accepted.jordan);
   if (count === 1) return "accepted_by_one";
@@ -367,7 +366,7 @@ export function conversationProgress(state, openness = {}, turnCount = 0) {
   if (turnCount === 0) hint = "Start by saying why you are meeting and that both will get a turn.";
   else if (state === "accepted_by_one") hint = "One resident is on board. Ask the other what they could live with.";
   else if (state === "proposal_pending") hint = "Ask each of them if this works, and settle who, what, when and a check-in.";
-  else if (Math.min(a, j) < OPEN_ENOUGH) {
+  else if (Math.min(a, j) < TRUST_EARNED) {
     const who = a <= j ? "Alex" : "Jordan";
     hint = `${who} is still guarded. Reflect what ${who} said and name the feeling.`;
   } else hint = "Both are listening. Ask what each would be willing to try or give up.";
@@ -382,12 +381,11 @@ function needsBlock(p, level, standing) {
   if (!p.mustHaves?.length) return "";
   const list = xs => xs.map((x, i) => `${i + 1}) ${x}`).join(" ");
   let rule;
-  if (level < OPEN_ENOUGH) {
-    rule = "You are not ready to accept any plan yet, even a fair one. Stay guarded until the RA has made you feel heard. But stay fair and human: if what the RA just offered already covers one of your must-haves, say so in a few words instead of repeating the must-have, and never claim a conflict that is not there. Once you have been guarded for a while, say in your own words what would help you trust the RA, such as feeling heard or not being blamed. Do not say how many times you have said something, and do not repeat a sentence you already used.";
-  } else if (standing >= 1) {
-    rule = `A plan that keeps both your must-haves was already on the table for your last turn. You must now either accept it or name ONE specific must-have it fails. Do not repeat an objection you already made, do not offer the same idea back to the RA, and do not stall. ${ACCEPT_STYLE}`;
+  const guarded = level < TRUST_EARNED ? " You are still guarded, so if you accept, do it plainly and say in a few words what would have helped you trust the RA sooner, such as feeling heard or not being blamed. Do not repeat a sentence you already used or count how many times you have said something." : "";
+  if (standing >= 1) {
+    rule = `A plan that keeps both your must-haves was already on the table for your last turn. You must now either accept it or name ONE specific must-have it fails. Do not repeat an objection you already made, do not offer the same idea back to the RA, and do not stall. ${ACCEPT_STYLE}${guarded}`;
   } else {
-    rule = `If the RA's latest message lays out a plan that keeps both your must-haves, accept it now, once you feel heard. If it fails one, name that ONE must-have and nothing else. ${ACCEPT_STYLE}`;
+    rule = `If the RA's latest message lays out a plan that keeps both your must-haves, accept it now. If it already covers one of your must-haves, say so in a few words, and never claim a conflict that is not there. If it fails one, name that ONE must-have and nothing else. ${ACCEPT_STYLE}${guarded}`;
   }
   return `
 WHAT YOU NEED:
