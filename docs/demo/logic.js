@@ -535,37 +535,58 @@ export function feelingIn(text, otherName = "") {
 }
 
 // What the button at the bottom of a resident's card offers next, from where the conversation actually is. Concise label, one sentence
-// that goes into the message box for the RA to edit. First rule that applies wins: state rules (the plan, a fresh feeling) come first and
-// may repeat; the open questions go in order and are not offered again once the RA has used them (`used`).
+// that goes into the message box for the RA to edit. Every suggestion is a different move that carries the conversation forward: the
+// candidates are listed in priority order (state first: the plan, a fresh feeling; then the next step a mediator would take), and one
+// the RA has already been offered (`used`, recorded when it is clicked or when a message is sent while it is showing) is not offered
+// again. If every candidate that applies has been used, the one used longest ago comes back.
 // turns: the tagger labels of the RA's messages so far. planFit: "fits", "misses" or null. resolution: resolutionState(...).
+// others: the other resident's name, so the "what did you hear" question can name them.
 export function nextSuggestion({ resident, name, level, turns = [], planFit = null, resolution = null, lastResidentText = "", used = [] }) {
   const n = name || (resident === "alex" ? "Alex" : "Jordan");
+  const other = resident === "alex" ? "Jordan" : "Alex";
   const lvl = clamp(Number.isFinite(level) ? level : 0);
   const tags = turns.filter(Boolean);
   const to = t => t.addresses === "both" || t.addresses === resident;
+  const toOther = t => t.addresses === "both" || t.addresses === (resident === "alex" ? "jordan" : "alex");
   const addressed = tags.some(to);
   const reflectedRecently = tags.slice(-2).some(t => to(t) && (t.reflective_listening || t.validates_feeling));
+  const reflectedEver = tags.some(t => to(t) && (t.reflective_listening || t.validates_feeling));
   const last = tags.length ? tags[tags.length - 1] : null;
   const planOnTable = !!(last && last.proposal_on_table);
-  const feeling = feelingIn(lastResidentText, resident === "alex" ? "Jordan" : "Alex");
+  const planEver = tags.some(t => t.proposal_on_table);
+  const feeling = feelingIn(lastResidentText, other);
+  const c = (id, when, label, text) => ({ id, when, label, text });
+  const candidates = [
+    // The end of the conversation
+    c("confirm_checkin", resolution === "resolved", "Confirm the check-in", `Let's set a date to check in on how this is working, ${n}.`),
+    c("offer_support", resolution === "resolved", "Offer ongoing support", `${n}, if anything comes up before then, come find me and we'll sort it out.`),
+    c("thank", resolution === "resolved", "Thank them both", `Thank you, ${n}. I know this was not easy to talk through.`),
+    // A beginning
+    c("first_ask", !addressed, "Ask how it's been", `${n}, what has this been like for you?`),
+    // A plan is on the table
+    c("plan_misses", planFit === "misses", "Ask what's missing", `${n}, what in this plan doesn't work for you?`),
+    c("plan_change", planFit === "misses", "Ask for one change", `${n}, what is one change that would make this work for you?`),
+    c("plan_other", planFit === "misses", `Ask what ${other} could do`, `${n}, what would you need from ${other} to make this work?`),
+    c("plan_specifics", planOnTable && planFit === "fits" && !last.plan_has_specifics, "Assign who does what, by when", `${n}, can we settle who does what, and when we check in?`),
+    c("plan_confirm", planOnTable && planFit === "fits" && !!last.plan_has_specifics, "Ask: does it work?", `${n}, does this plan work for you?`),
+    c("plan_checkin", planOnTable && planFit === "fits" && !!last.plan_has_specifics, "Set a check-in date", `${n}, when should we check in to see how this is going?`),
+    // The resident just said how they feel
+    c(`reflect_${feeling}`, !!feeling && !reflectedRecently, `Reflect: ${feeling}`, `${n}, it sounds like you feel ${feeling}. Is that right?`),
+    // The next step of the mediation
+    c("reflect_back", addressed && !reflectedEver, "Reflect what you heard", `${n}, what I'm hearing is that this has been hard on you. Did I get that right?`),
+    c("ground_rules", addressed && !tags.some(t => t.ground_rules), "Set a ground rule", `${n}, before we go on, can we agree to let each person finish speaking?`),
+    c("matters_most", lvl >= 1 && !planEver, "Ask what matters most", `${n}, it sounds like this has been hard. What matters most to you here?`),
+    c("hear_other", lvl >= 1 && !planEver && tags.some(toOther), `Ask what they heard from ${other}`, `${n}, what did you hear ${other} say, and what do you make of it?`),
+    c("ideas", lvl >= 2 && !planEver, "Ask for their ideas", `${n}, what ideas do you have that could work for both of you?`),
+    c("live_with", lvl >= 2 && !planEver, "Ask what they can live with", `${n}, what could you live with, even if it isn't perfect?`),
+    c("give_up", lvl >= 3 && !planEver, "Ask what they'd give up", `${n}, what would you be willing to try or give up?`),
+    c("trial", lvl >= 2 && !planOnTable, "Propose a two week trial", `${n}, what if we tried an arrangement for two weeks and then checked in?`),
+    c("example", !planEver, "Ask for an example", `${n}, can you give me an example of when this was hardest?`),
+    c("tell_more", true, "Ask them to say more", `${n}, tell me more about that.`),
+    c("check_in_now", true, "Check in on how it's going", `${n}, how are you feeling about where we are right now?`),
+  ].filter(x => x.when);
   const seen = new Set(used);
-  const open = [
-    { id: "give_up", when: lvl >= 3, label: "Ask what they'd give up", text: `${n}, what would you be willing to try or give up?` },
-    { id: "live_with", when: lvl >= 2, label: "Ask what they can live with", text: `${n}, what matters most to you, and what could you live with?` },
-    { id: "trial", when: lvl >= 2 && !planOnTable, label: "Propose a two week trial", text: `${n}, what if we tried an arrangement for two weeks and then checked in?` },
-    { id: "matters_most", when: lvl >= 1, label: "Ask what matters most", text: `${n}, it sounds like this has been hard. What matters most to you here?` },
-    { id: "reflect_back", when: lvl <= 1 && !tags.some(t => to(t) && (t.reflective_listening || t.validates_feeling)), label: "Reflect what you heard", text: `${n}, what I'm hearing is that this has been hard on you. Did I get that right?` },
-    { id: "example", when: true, label: "Ask for an example", text: `${n}, can you give me an example of when this was hardest?` },
-  ];
-  const rules = [
-    { id: "confirm_checkin", when: resolution === "resolved", label: "Confirm the check-in", text: `Let's set a date to check in on how this is working, ${n}.` },
-    { id: "first_ask", when: !addressed, label: "Ask how it's been", text: `${n}, what has this been like for you?` },
-    { id: "plan_misses", when: planFit === "misses", label: "Ask what's missing", text: `${n}, what in this plan doesn't work for you?` },
-    { id: "plan_specifics", when: planOnTable && planFit === "fits" && !last.plan_has_specifics, label: "Assign who does what, by when", text: `${n}, can we settle who does what, and when we check in?` },
-    { id: "plan_confirm", when: planOnTable && planFit === "fits" && !!last.plan_has_specifics, label: "Ask: does it work?", text: `${n}, does this plan work for you?` },
-    { id: "reflect", when: !!feeling && !reflectedRecently, label: `Reflect: ${feeling}`, text: `${n}, it sounds like you feel ${feeling}. Is that right?` },
-  ];
-  const pick = rules.find(r => r.when) || open.find(r => r.when && !seen.has(r.id)) || open.find(r => r.when);
+  const pick = candidates.find(x => !seen.has(x.id)) || candidates.reduce((a, x) => (used.indexOf(x.id) < used.indexOf(a.id) ? x : a));
   return { id: pick.id, label: pick.label, text: pick.text };
 }
 
