@@ -171,32 +171,55 @@ test("feelingIn finds a feeling to reflect, in a mediator's words, or null", () 
   assert.equal(feelingIn(null), null);
 });
 
-test("nextSuggestion follows the conversation: first question, then reflect a feeling, then questions by trust, never the same one twice", () => {
+test("nextSuggestion follows the conversation: first question, then reflect, then the next step, never the same one twice", () => {
   assert.equal(sg().id, "first_ask");
   const talked = [RT({ addresses: "alex", open_question: true })];
-  assert.equal(sg({ turns: talked }).id, "reflect_back"); // trust 0 and not reflected yet
+  assert.equal(sg({ turns: talked }).id, "reflect_back"); // not reflected yet
   const reflected = [RT({ addresses: "alex", open_question: true }), RT({ addresses: "alex", reflective_listening: true })];
-  assert.equal(sg({ turns: reflected }).id, "example"); // trust 0, already reflected
-  assert.equal(sg({ turns: talked, level: 1 }).id, "matters_most");
-  assert.equal(sg({ turns: talked, level: 2 }).id, "live_with");
-  assert.equal(sg({ turns: talked, level: 3 }).id, "give_up");
-  // used ones are skipped, in order, and it never runs dry
-  assert.equal(sg({ turns: talked, level: 3, used: ["give_up"] }).id, "live_with");
-  assert.equal(sg({ turns: talked, level: 3, used: ["give_up", "live_with"] }).id, "trial");
-  assert.ok(sg({ turns: talked, level: 3, used: ["give_up", "live_with", "trial", "matters_most", "example"] }).id);
+  assert.equal(sg({ turns: reflected }).id, "ground_rules"); // reflected, no ground rules yet
+  const ruled = [...reflected, RT({ addresses: "both", ground_rules: true })];
+  assert.equal(sg({ turns: ruled, level: 1 }).id, "matters_most");
+  assert.equal(sg({ turns: ruled, level: 2 }).id, "matters_most");
+  assert.equal(sg({ turns: ruled, level: 3, used: ["matters_most"] }).id, "hear_other");
   // another resident's first question does not count for Alex
   assert.equal(sg({ turns: [RT({ addresses: "jordan" })] }).id, "first_ask");
-  assert.equal(sg({ turns: [RT({ addresses: "both" })], level: 1 }).id, "matters_most"); // both counts
+  assert.equal(sg({ turns: [RT({ addresses: "both" })], level: 1 }).id, "reflect_back"); // both counts
+});
+
+test("nextSuggestion never offers one that was used, walks forward through different moves, and cycles only when all are used", () => {
+  const turns = [RT({ addresses: "alex", open_question: true }), RT({ addresses: "jordan", open_question: true })];
+  const used = [], seenIds = [];
+  for (let i = 0; i < 30; i++) {
+    const s = sg({ turns, level: 3, used: [...used] });
+    if (i < 8) assert.ok(!used.includes(s.id), `${s.id} repeated at step ${i}`);
+    seenIds.push(s.id); used.push(s.id);
+  }
+  assert.ok(new Set(seenIds).size >= 8, seenIds.join());
+  assert.ok(seenIds.includes("hear_other") && seenIds.includes("ideas") && seenIds.includes("ground_rules"));
+  // when everything has been used, it comes back (the one used longest ago), it never runs dry
+  assert.ok(sg({ turns, level: 3, used: [...seenIds] }).id);
 });
 
 test("nextSuggestion reflects a fresh feeling, with the feeling in the label, until the RA has reflected", () => {
   const talked = [RT({ addresses: "alex", open_question: true })];
   const s = sg({ turns: talked, lastResidentText: "I'm exhausted. My lab is at 7am." });
-  assert.equal(s.id, "reflect");
+  assert.equal(s.id, "reflect_worn out");
   assert.equal(s.label, "Reflect: worn out");
   assert.equal(s.text, "Alex, it sounds like you feel worn out. Is that right?");
   const done = [...talked, RT({ addresses: "alex", reflective_listening: true })];
-  assert.notEqual(sg({ turns: done, lastResidentText: "I'm exhausted." }).id, "reflect"); // just reflected
+  assert.ok(!sg({ turns: done, lastResidentText: "I'm exhausted." }).id.startsWith("reflect_w")); // just reflected
+});
+
+test("nextSuggestion on a plan that misses walks through different questions, then the closing moves", () => {
+  const plan = [RT({ addresses: "both" }), RT({ addresses: "both", proposal_on_table: true })];
+  const used = [], ids = [];
+  for (let i = 0; i < 3; i++) { const s = sg({ turns: plan, planFit: "misses", level: 2, used: [...used] }); ids.push(s.id); used.push(s.id); }
+  assert.deepEqual(ids, ["plan_misses", "plan_change", "plan_other"]);
+  const done = [...plan.slice(0, 1), RT({ addresses: "both", proposal_on_table: true, plan_has_specifics: true })];
+  const closing = [];
+  const u2 = [];
+  for (let i = 0; i < 3; i++) { const s = sg({ turns: done, resolution: "resolved", level: 3, used: [...u2] }); closing.push(s.id); u2.push(s.id); }
+  assert.deepEqual(closing, ["confirm_checkin", "offer_support", "thank"]);
 });
 
 test("nextSuggestion follows the plan: what is missing, who/what/when, does it work, then the check-in", () => {
@@ -231,6 +254,6 @@ test("feelingIn skips sentences about the other resident or starting 'I hear'", 
 test("nextSuggestion nudges toward reflecting when the RA has not reflected to this resident at low trust", () => {
   const asked = [RT({ addresses: "alex", open_question: true })];
   assert.equal(sg({ turns: asked }).id, "reflect_back");
-  assert.equal(sg({ turns: [...asked, RT({ addresses: "alex", reflective_listening: true })] }).id, "example");
-  assert.equal(sg({ turns: asked, level: 2 }).id, "live_with"); // higher trust: normal questions
+  assert.equal(sg({ turns: [...asked, RT({ addresses: "alex", reflective_listening: true })] }).id, "ground_rules");
+  assert.equal(sg({ turns: asked, level: 2 }).id, "reflect_back"); // still not reflected, so that comes first at any trust
 });

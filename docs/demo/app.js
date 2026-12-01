@@ -1,6 +1,7 @@
 import { isMockMode, routeMessage, bothOrder, buildRouterPrompt, parseRouterReply, commitReplies, mediationPrompt, buildRequestBody, extractContent, cleanResponse, buildTaggerPrompt, parseTags, updateOpenness, startingOpenness, bothAgreed, proposalStanding, resolutionState, conversationProgress, isTurnCapReached, sidebarSignals, residentCardState, turnLabel, createConfirmGate, formatUsage, getAppMode, formatBuildLabel, decodeIdToken, isTokenValid, getEnvName, facilitatorName, cleanFacilitatorName } from "./logic.js";
 import { mockResponse, mockRoute } from "./mock.js";
 import { MAX_STT_SECONDS, MAX_STT_BYTES, RESIDENT_MODEL, applyServerModels, GRADER_MODELS, RESIDENT_OPTS, graderOpts, TAGGER_MODEL, TAGGER_OPTS, ROUTER_MODEL, ROUTER_OPTS, MAX_TURNS, getProfiles, alexPrompt, jordanPrompt, createSession, difficultyLabel, topicLabel } from "./config.js";
+import { readLogs, writeLogs, addLog, attachResult, resultFor, scoreBand, groupTotals } from "./history.js";
 import { newLiveLog, addUsage, buildLiveRecord } from "./liveRecord.js";
 import { normalizeMode, readStoredMode, writeStoredMode, readStoredMuted, writeStoredMuted, ttsText, estimateDurationMs, revealFraction, revealText, createLiveLine } from "./voice.js";
 import { RUBRIC, RUBRIC_VERSION, buildRubricPrompt, parseRubricReply, verifyEvidence, combineGraders, scoreFromCombined, coachingSummary, strengthsSummary, overallSummary } from "./rubric.js";
@@ -595,16 +596,16 @@ async function call(model, messages, opts = RESIDENT_OPTS, role = "resident") {
    SESSION FLOW
    ============================================================ */
 
+// The finished conversation goes into this browser's practice history (the dashboard reads it); the graded result is added when it arrives.
+let currentLogId = null;
 function saveLog() {
-  const logs = JSON.parse(localStorage.getItem("ra_logs") || "[]");
-  logs.push({
-    timestamp: new Date().toISOString(),
-    raName: session.raName,
-    topic: session.topic,
-    difficulty: session.difficulty,
-    transcript: session.turnHistory,
-  });
-  localStorage.setItem("ra_logs", JSON.stringify(logs.slice(-20)));
+  try {
+    currentLogId = new Date().toISOString();
+    writeLogs(localStorage, addLog(readLogs(localStorage), { timestamp: currentLogId, raName: session.raName, topic: session.topic, difficulty: session.difficulty, transcript: session.turnHistory }));
+  } catch (e) { /* history is a convenience; never break the session */ }
+}
+function saveResult(combined, score, summary) {
+  try { if (currentLogId) writeLogs(localStorage, attachResult(readLogs(localStorage), currentLogId, resultFor(combined, score, summary))); } catch (e) { /* ignore */ }
 }
 
 // Concern choices belong to the Roommate Conflict situation. Other situations will bring their own list.
@@ -732,6 +733,8 @@ async function send() {
   const text = DOM.raInput.value.trim();
   if (!text || !session.active || isTurnCapReached(session.turnCount, MAX_TURNS)) return;
 
+  // Whatever suggestions were showing have now been offered, so the buttons move on to a new move instead of repeating.
+  for (const r of ["alex", "jordan"]) { const id = $(`ask-${r}`)?.dataset.id; if (id && !usedAsks[r].includes(id)) usedAsks[r].push(id); }
   const raEntry = { sender: session.raName, text };
   const raEl = msgEl(session.raName, text, "ra");
   DOM.chatLog.appendChild(raEl);
@@ -928,11 +931,12 @@ function renderDebrief(results) {
     const combined = combineGraders(results);
     const { met, total, score } = scoreFromCombined(combined);
     metCount = met;
-    html += `<div class="score-display"><div class="score-number">${met} of ${total}</div><div class="score-label">${score}% of checklist items met</div>`;
-    if (valid.length < 2) html += `<div class="grader-note">Score based on ${valid.length} grader${valid.length === 1 ? "" : "s"}</div>`;
-    html += "</div>";
+    html += `<div class="score-hero"><div class="score-ring" style="--pct:${score}" role="img" aria-label="${met} of ${total} checklist items met"><div class="ring-inner"><span class="score-number">${met}</span><span class="ring-of">of ${total}</span></div></div>
+      <div class="score-hero-text"><div class="score-band">${esc(scoreBand(score))}</div><div class="score-label">${score}% of checklist items met</div>${valid.length < 2 ? `<div class="grader-note">Score based on ${valid.length} grader${valid.length === 1 ? "" : "s"}</div>` : ""}</div></div>`;
 
     const sum = overallSummary(combined);
+    saveResult(combined, { met, total, score }, sum);
+    html += `<div class="section-block group-chart"><h3>How you did, by area</h3><ul class="gbars">${groupTotals(combined).map(g => `<li><span class="gname">${esc(g.group)}</span><span class="gtrack" aria-hidden="true"><i style="width:${Math.round((g.met / g.total) * 100)}%"></i></span><span class="gval">${g.met} of ${g.total}</span></li>`).join("")}</ul></div>`;
     html += `<div class="section-block strengths"><h3>What you did well</h3>${sum.did.length ? `<ul class="strength-list">${sum.did.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Nothing on the checklist yet. The tips below show where to start.</p>"}</div>`;
     html += `<div class="section-block improve"><h3>What to improve</h3>${sum.improve.length ? `<ul class="strength-list">${sum.improve.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>You met every item on the checklist. Keep doing what you did.</p>"}</div>`;
 
