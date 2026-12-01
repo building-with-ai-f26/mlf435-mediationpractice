@@ -383,7 +383,7 @@ function needsBlock(p, level, standing) {
   const list = xs => xs.map((x, i) => `${i + 1}) ${x}`).join(" ");
   let rule;
   if (level < OPEN_ENOUGH) {
-    rule = "You are not ready to accept any plan yet, even a fair one. Stay guarded until the RA has made you feel heard.";
+    rule = "You are not ready to accept any plan yet, even a fair one. Stay guarded until the RA has made you feel heard. But stay fair and human: if what the RA just offered already covers one of your must-haves, say so in a few words instead of repeating the must-have, and never claim a conflict that is not there. Once you have been guarded for a while, say in your own words what would help you trust the RA, such as feeling heard or not being blamed. Do not say how many times you have said something, and do not repeat a sentence you already used.";
   } else if (standing >= 1) {
     rule = `A plan that keeps both your must-haves was already on the table for your last turn. You must now either accept it or name ONE specific must-have it fails. Do not repeat an objection you already made, do not offer the same idea back to the RA, and do not stall. ${ACCEPT_STYLE}`;
   } else {
