@@ -60,3 +60,21 @@ test("trendPoints stays inside the box, and one point sits in the middle", () =>
   assert.equal(p[0].y, 124); assert.equal(p[1].y, 16);
   assert.equal(trendPoints([50], 520, 140, 16)[0].x, 260);
 });
+
+import { trustSummary } from "../public/history.js";
+const mood = (a, j) => ({ alex: { level: a, label: ["Guarded", "Softening", "Open to options", "Ready to compromise"][a] }, jordan: { level: j, label: ["Guarded", "Softening", "Open to options", "Ready to compromise"][j] } });
+
+test("trustSummary says so when a plan was reached while a resident was still guarded", () => {
+  const t = trustSummary(mood(0, 2), true);
+  assert.equal(t.guarded, 1);
+  assert.match(t.note, /A plan was reached, but Alex was still guarded when agreeing/);
+  assert.match(t.note, /reflect what Alex says/);
+  assert.match(trustSummary(mood(0, 0), true).note, /Alex and Jordan were still guarded/);
+});
+
+test("trustSummary covers a plan with trust, no plan with guarded residents, and no plan with open residents", () => {
+  assert.match(trustSummary(mood(2, 1), true).note, /felt heard enough to accept it/);
+  assert.match(trustSummary(mood(1, 0), false).note, /No plan was reached. Jordan stayed guarded/);
+  assert.match(trustSummary(mood(2, 3), false).note, /although both residents were open/);
+  assert.ok(!/—/.test(trustSummary(mood(0, 0), false).note));
+});
