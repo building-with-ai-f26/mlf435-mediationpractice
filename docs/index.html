@@ -171,7 +171,7 @@
     <section id="live-demo">
       <h2>Product Showcase (Prototype / Live App / 2-Min Video)</h2>
       <p>
-        <strong>Current Status:</strong> Build 3: public app with Google sign-in, saved sessions and a security audit; the hosted demo on this page stays scripted<br />
+        <strong>Current Status:</strong> Build 5: live public app with Google sign-in, saved sessions, a practice dashboard, a tested output-quality scorecard and launch checks; the hosted demo on this page stays scripted<br />
         <strong>Live app:</strong> <a href="https://ra-practice.onrender.com/">Open the live app</a>. It needs a Google sign-in. The free Render instance sleeps when idle, so the first load can take up to a minute.<br />
         <strong>Demo:</strong> <a href="demo/">Open the demo</a>. It runs a full session with scripted roommate replies and a scripted debrief, so it needs no key and costs nothing.
       </p>
@@ -186,8 +186,43 @@
         <img src="screenshots/b1-chat.png" alt="Build 1 Screenshot: RA Practice Scenarios chat interface" style="max-width: 100%; border-radius: 8px; border: 1px solid #e5e7eb;" />
       </p>
       <p class="meta">
-        Build 1 screenshot captured 2026-11-01. Add cloud app link and 2-minute video in Build 5.
+        Build 1 screenshot captured 2026-11-01. The cloud app link is above; the 2-minute video is in the Launch Ops section below.
       </p>
+    </section>
+
+
+    <!-- BUILD 5: LAUNCH OPS -->
+    <section id="launch-ops">
+      <h2>Build 5 Evidence: Launch Ops</h2>
+      <p class="meta">Checked 2026-12-04 against <a href="https://ra-practice.onrender.com/">https://ra-practice.onrender.com/</a>.</p>
+
+      <h3>2-minute video</h3>
+      <p><strong>[Video link or embed: add after recording.]</strong> Script and shot list: <a href="video-script.md">video-script.md</a> (the problem, one full run of the live app, then the analytics and test evidence).</p>
+
+      <h3>Keys and secrets</h3>
+      <ul>
+        <li><strong>Where they live:</strong> the OpenRouter key, the database connection string and the Google client id are Render environment variables. The server adds the key to each AI call; the browser never sees it. <code>.env</code> is git-ignored and only <code>.env.example</code> (placeholders) is tracked.</li>
+        <li><strong>Git history:</strong> searching every commit on every branch for OpenRouter keys (<code>sk-or-v1-</code>), Neon strings (<code>npg_</code>, <code>postgres://user:password@</code>), PostHog personal keys (<code>phx_</code>), Google client secrets (<code>GOCSPX-</code>) and Google API keys (<code>AIza</code>) found 0 matches. The PostHog project key in the page (<code>phc_</code>) is a public client key by design.</li>
+        <li><strong>Browser code and live site:</strong> no key-shaped strings in <code>public/</code> or <code>docs/</code>, and none in the live <code>/</code>, <code>/app.js</code>, <code>/logic.js</code>, <code>/dashboard.js</code> or <code>/config.json</code> responses. <code>/config.json</code> returns only the public Google client id and the model names.</li>
+        <li><strong>CI:</strong> every pull request runs a secret scan and <code>npm audit</code> before Render will deploy (<code>.github/workflows/ci.yml</code>).</li>
+      </ul>
+
+      <h3>Spending cap</h3>
+      <ul>
+        <li><strong>In the app:</strong> <code>DAILY_CALL_CAP</code> (500 AI calls a day for everyone, then the server answers 503), <code>USER_CALLS_PER_HOUR</code> (150), <code>USER_SESSIONS_PER_DAY</code> (10) and a per-IP limit. A session costs about $0.005, so a full day at the cap is about $0.13.</li>
+        <li><strong>Emergency stop:</strong> set <code>LIVE_AI_ENABLED=false</code> in Render and every AI call stops at once.</li>
+        <li><strong>At the provider:</strong> [confirm: the credit limit set on the OpenRouter key, in dollars.]</li>
+      </ul>
+
+      <h3>Logs and rollback</h3>
+      <ul>
+        <li><strong>Build logs:</strong> Render dashboard, the service, Events, then the deploy. <strong>Runtime logs:</strong> the service's Logs tab. <code>/healthz</code> returns the deployed commit, and the page footer shows it too.</li>
+        <li><strong>Rollback steps:</strong> Events, pick the last good deploy, Rollback, confirm, then <code>node scripts/smoke.mjs &lt;URL&gt; --commit &lt;good sha&gt;</code>. Full text is in the Shipping section of <code>AGENTS.md</code>.</li>
+        <li><strong>Timed drill:</strong> [add: date, which deploy was rolled back, and the time from clicking Rollback to the smoke script passing. The target is under two minutes.]</li>
+      </ul>
+
+      <h3>Someone else, unassisted</h3>
+      <p>[Add: who tried it (their role only), whether they finished a whole session without help, how long it took, and where they got stuck. PostHog events for that session: <a href="screenshots/PostHog%20Replay.mp4">replay</a>.]</p>
     </section>
 
     <!-- LIVING PRD (Updated every week!) -->
@@ -389,9 +424,9 @@
       <div class="log-entry">
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
-          <li><strong>Launch Ops & Safety:</strong> [Verified no exposed keys, set spend cap, tested 2-minute rollback]</li>
-          <li><strong>2-Minute Video & Final Polish:</strong> [Link/embed above]</li>
-          <li><strong>Cost & time this week:</strong> $[0.00] · [0] hours</li>
+          <li><strong>Launch Ops & Safety:</strong> Verified no exposed keys (0 key-shaped strings in all of Git history, in browser code, or in the live site), the app-side spending cap and emergency stop are in place, and logs and the rollback steps are written up in <a href="#launch-ops">Launch Ops</a>. The timed rollback drill, the provider-side credit limit and the unassisted test are still to be added.</li>
+          <li><strong>2-Minute Video & Final Polish:</strong> Script ready in <code>docs/video-script.md</code>; the video link goes in <a href="#launch-ops">Launch Ops</a>. Final polish since Build 4: forward-moving suggestion buttons, a debrief with score ring and area graph, a practice dashboard, and residents that accept a plan without trust but report it in the feedback.</li>
+          <li><strong>Cost & time this week:</strong> [fill in: cost and hours] · Commits on Dec 1 and Dec 4.</li>
         </ul>
       </div>
     </section>
