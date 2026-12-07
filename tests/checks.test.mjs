@@ -66,3 +66,11 @@ test("applyCodeChecks overrides every grader the same way and its quotes pass th
   const v = verifyEvidence(a, history);
   for (const id of CODE_IDS) assert.ok(!v.changed.includes(id), `Q${id} quote not found`);
 });
+
+test("a rushed but fair RA is credited: 'you are feeling exhausted' names a feeling, 'I will confirm with both of you' is a follow-up", () => {
+  const h = [ra("Alex, you are feeling exhausted from the noise."), ra("Got it, I will check the lounge and confirm with both of you once it is booked.")];
+  const c = codeAnswers(h);
+  assert.equal(c[6].yes, true);
+  assert.equal(c[15].yes, true);
+  assert.equal(codeAnswers([ra("You are right about that, Alex.")])[6].yes, false);
+});
