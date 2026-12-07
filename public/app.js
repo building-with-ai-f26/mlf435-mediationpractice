@@ -4,6 +4,7 @@ import { MAX_STT_SECONDS, MAX_STT_BYTES, RESIDENT_MODEL, applyServerModels, GRAD
 import { readLogs, writeLogs, addLog, attachResult, resultFor, scoreBand, groupTotals } from "./history.js";
 import { newLiveLog, addUsage, buildLiveRecord } from "./liveRecord.js";
 import { normalizeMode, readStoredMode, writeStoredMode, readStoredMuted, writeStoredMuted, ttsText, estimateDurationMs, revealFraction, revealText, createLiveLine } from "./voice.js";
+import { applyCodeChecks } from "./checks.js";
 import { RUBRIC, RUBRIC_VERSION, buildRubricPrompt, parseRubricReply, verifyEvidence, combineGraders, scoreFromCombined, coachingSummary, strengthsSummary, overallSummary } from "./rubric.js";
 
 const API_URL = "/api/chat";
@@ -887,8 +888,9 @@ async function end() {
           if (!parsed.ok) throw new Error("the reply could not be read as 15 yes/no lines");
           const verified = verifyEvidence(parsed.answers, session.turnHistory);
           if (verified.changed.length) console.warn(`[Grader ${g.name}] YES changed to NO: ${verified.changed.map(id => `Q${id} (${verified.reasons[id]})`).join(", ")}`);
+          const checked = applyCodeChecks(verified.answers, session.turnHistory);
           markStep("done", `${g.name} finished`);
-          return { name: g.name, model: g.id, ok: true, answers: verified.answers, changed: verified.changed };
+          return { name: g.name, model: g.id, ok: true, answers: checked.answers, changed: verified.changed, codeOverrode: checked.overridden };
         } catch (e) {
           const finish = e.finishReason ?? "none (no reply received)";
           console.error(`[Grader ${g.name} FAILED]: ${e.message} (finish_reason: ${finish})`);

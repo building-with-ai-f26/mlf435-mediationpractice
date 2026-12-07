@@ -7,6 +7,7 @@ import { pathToFileURL } from "url";
 import { PERSONAS } from "./personas.mjs";
 import { RESIDENT_MODEL, GRADER_MODELS, graderOpts, RESIDENT_OPTS, TAGGER_MODEL, TAGGER_OPTS, MAX_TURNS, getProfiles, alexPrompt, jordanPrompt, createSession } from "../public/config.js";
 import { routeMessage, bothOrder, parseRouterReply, commitReplies, mediationPrompt, buildTaggerPrompt, parseTags, updateOpenness, startingOpenness, proposalStanding, resolutionState, buildRequestBody, cleanResponse, isTurnCapReached } from "../public/logic.js";
+import { applyCodeChecks } from "../public/checks.js";
 import { RUBRIC, RUBRIC_VERSION, buildRubricPrompt, parseRubricReply, verifyEvidence, combineGraders, scoreFromCombined } from "../public/rubric.js";
 import { mockResponse } from "../public/mock.js";
 import { buildOpenRouterBody, zdrRefusalMessage } from "../chatBody.mjs";
@@ -222,8 +223,9 @@ export async function runOne({ scenario, difficulty, persona, raModel, maxTurnsF
       const parsed = parseRubricReply(r.content);
       if (!parsed.ok) throw new Error("the reply could not be read as 15 yes/no lines");
       const v = verifyEvidence(parsed.answers, session.turnHistory);
-      rec.ok = true; rec.answers = v.answers; rec.changed = v.changed;
-      rec.metCount = Object.values(v.answers).filter(a => a.yes).length;
+      const checked = applyCodeChecks(v.answers, session.turnHistory);
+      rec.ok = true; rec.answers = checked.answers; rec.changed = v.changed; rec.codeOverrode = checked.overridden;
+      rec.metCount = Object.values(checked.answers).filter(a => a.yes).length;
     } catch (e) {
       if (e instanceof BudgetError) throw e;
       rec.error = e.message;
