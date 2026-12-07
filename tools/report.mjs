@@ -5,7 +5,7 @@ import { pathToFileURL } from "url";
 import { PERSONAS } from "./personas.mjs";
 import { GRADER_MODELS } from "../public/config.js";
 import { RUBRIC, parseRubricReply, verifyEvidence } from "../public/rubric.js";
-import { OPEN_ENOUGH } from "../public/logic.js";
+import { TRUST_EARNED } from "../public/logic.js";
 
 export function loadRecords(dir, { includeDry = false } = {}) {
   const out = [];
@@ -116,8 +116,8 @@ export function planBlocker(rec) {
   if (!tag(last).proposal_on_table) return "the plan was dropped before the end";
   let start = turns.length - 1;
   while (start > 0 && tag(turns[start - 1]).proposal_on_table) start -= 1;
-  const low = ["alex", "jordan"].filter(r => (last.openness_after?.[r] ?? 0) < OPEN_ENOUGH);
-  if (low.length) return `low trust: ${low.join(" and ")} never reached openness ${OPEN_ENOUGH}`;
+  const low = ["alex", "jordan"].filter(r => (last.openness_after?.[r] ?? 0) < TRUST_EARNED);
+  if (low.length) return `low trust: ${low.join(" and ")} never reached openness ${TRUST_EARNED}`;
   const m = tag(last).meets_needs || {};
   if (!m.alex || !m.jordan) return "the plan broke a must-have (or was changed) at the end";
   if (!turns.slice(start).some(t => tag(t).plan_has_specifics)) return "the plan never had what, when and a check-in";

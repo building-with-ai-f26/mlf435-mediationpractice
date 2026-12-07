@@ -1,7 +1,7 @@
 import { isMockMode, routeMessage, bothOrder, buildRouterPrompt, parseRouterReply, commitReplies, mediationPrompt, buildRequestBody, extractContent, cleanResponse, buildTaggerPrompt, parseTags, updateOpenness, startingOpenness, bothAgreed, proposalStanding, resolutionState, conversationProgress, isTurnCapReached, sidebarSignals, residentCardState, turnLabel, createConfirmGate, formatUsage, getAppMode, formatBuildLabel, decodeIdToken, isTokenValid, getEnvName, facilitatorName, cleanFacilitatorName } from "./logic.js";
 import { mockResponse, mockRoute } from "./mock.js";
 import { MAX_STT_SECONDS, MAX_STT_BYTES, RESIDENT_MODEL, applyServerModels, GRADER_MODELS, RESIDENT_OPTS, graderOpts, TAGGER_MODEL, TAGGER_OPTS, ROUTER_MODEL, ROUTER_OPTS, MAX_TURNS, getProfiles, alexPrompt, jordanPrompt, createSession, difficultyLabel, topicLabel } from "./config.js";
-import { readLogs, writeLogs, addLog, attachResult, resultFor, scoreBand, groupTotals } from "./history.js";
+import { readLogs, writeLogs, addLog, attachResult, resultFor, scoreBand, groupTotals, trustSummary } from "./history.js";
 import { newLiveLog, addUsage, buildLiveRecord } from "./liveRecord.js";
 import { normalizeMode, readStoredMode, writeStoredMode, readStoredMuted, writeStoredMuted, ttsText, estimateDurationMs, revealFraction, revealText, createLiveLine } from "./voice.js";
 import { applyCodeChecks } from "./checks.js";
@@ -522,6 +522,12 @@ function updateSidebar() {
     ask.title = `Puts "${st.ask.text}" in your message box`; ask.disabled = DOM.raInput.disabled;
     cardMemory[r] = { level: st.level, needs: st.needsUnlocked, bend: st.bendUnlocked };
   }
+  const planBox = $("plan-box");
+  if (planBox) {
+    const plan = lastTags && lastTags.proposal_on_table ? lastTags.plan : "";
+    planBox.hidden = !plan;
+    $("plan-box-text").textContent = plan || "";
+  }
   const moves = $("coach-moves");
   if (moves) moves.innerHTML = sig.moves.map(m => `<li class="${m.done ? "done" : ""}"><span class="move-mark" aria-hidden="true">${m.done ? "\u2713" : "\u25CB"}</span><span>${esc(m.label)}${m.done ? "" : '<span class="sr-only"> (not yet)</span>'}</span></li>`).join("");
   const bal = $("coach-balance");
@@ -771,7 +777,7 @@ async function send() {
     for (const speaker of speakers) {
       const thread = [...session.turnHistory, raEntry, ...replies];
       const standing = proposalStanding(thread, tagList)[speaker.toLowerCase()];
-      const raw = await call(RESIDENT_MODEL, [{ role: "system", content: mediationPrompt(session.topic, session.difficulty, thread, speaker, turn, session.profiles, openness[speaker.toLowerCase()], session.raName, standing) }]);
+      const raw = await call(RESIDENT_MODEL, [{ role: "system", content: mediationPrompt(session.topic, session.difficulty, thread, speaker, turn, session.profiles, openness[speaker.toLowerCase()], session.raName, standing, tags?.plan || "") }]);
       const cleanText = cleanResponse(raw);
       console.log("[Response raw]", raw);
       console.log("[Response clean]", cleanText);
@@ -938,6 +944,8 @@ function renderDebrief(results) {
 
     const sum = overallSummary(combined);
     saveResult(combined, { met, total, score }, sum);
+    const trust = trustSummary(sidebarSignals(live.turns, session.openness).moods, !!session.resolved);
+    html += `<div class="section-block trust-block ${trust.guarded ? "guarded" : "warm"}"><h3>How the residents felt</h3><div class="trust-row">${trust.rows.map(r => `<span class="trust-chip"><strong>${esc(r.who)}</strong> ${esc(r.label)}</span>`).join("")}</div><p>${esc(trust.note)}</p></div>`;
     html += `<div class="section-block group-chart"><h3>How you did, by area</h3><ul class="gbars">${groupTotals(combined).map(g => `<li><span class="gname">${esc(g.group)}</span><span class="gtrack" aria-hidden="true"><i style="width:${Math.round((g.met / g.total) * 100)}%"></i></span><span class="gval">${g.met} of ${g.total}</span></li>`).join("")}</ul></div>`;
     html += `<div class="section-block strengths"><h3>What you did well</h3>${sum.did.length ? `<ul class="strength-list">${sum.did.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>Nothing on the checklist yet. The tips below show where to start.</p>"}</div>`;
     html += `<div class="section-block improve"><h3>What to improve</h3>${sum.improve.length ? `<ul class="strength-list">${sum.improve.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>You met every item on the checklist. Keep doing what you did.</p>"}</div>`;

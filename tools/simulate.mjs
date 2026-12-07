@@ -198,7 +198,7 @@ export async function runOne({ scenario, difficulty, persona, raModel, maxTurnsF
     for (const speaker of speakers) {
       const thread = [...session.turnHistory, raEntry, ...replies]; // the second resident sees the first reply
       const standing = proposalStanding(thread, tagList)[speaker.toLowerCase()];
-      const reply = await resident(mediationPrompt(scenario, difficulty, thread, speaker, k, profiles, openness[speaker.toLowerCase()], "RA", standing));
+      const reply = await resident(mediationPrompt(scenario, difficulty, thread, speaker, k, profiles, openness[speaker.toLowerCase()], "RA", standing, tags?.plan || ""));
       replies.push({ sender: speaker, text: reply });
     }
     session.openness = openness;

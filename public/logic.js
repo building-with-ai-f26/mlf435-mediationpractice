@@ -205,7 +205,7 @@ RA message to label:
 "${raText}"
 
 Reply with JSON only, no other text, in exactly this shape:
-{"addresses":"alex|jordan|both|none","reflective_listening":false,"validates_feeling":false,"open_question":false,"invites_to_share":false,"ground_rules":false,"proposes_solution":false,"takes_side":false,"lectures":false,"proposal_on_table":false,"plan_has_specifics":false,"meets_needs":{"alex":false,"jordan":false}}
+{"addresses":"alex|jordan|both|none","reflective_listening":false,"validates_feeling":false,"open_question":false,"invites_to_share":false,"ground_rules":false,"proposes_solution":false,"takes_side":false,"lectures":false,"proposal_on_table":false,"plan_has_specifics":false,"meets_needs":{"alex":false,"jordan":false},"plan":""}
 
 addresses: who the message is aimed at. "both" if it speaks to both roommates, "none" if neither.
 reflective_listening: restates or summarizes what a roommate said.
@@ -217,8 +217,9 @@ proposes_solution: the RA suggests or orders a specific fix.
 takes_side: the RA backs one roommate over the other.
 lectures: the RA scolds, moralizes or talks down.
 proposal_on_table: a specific plan (real times, amounts or actions, not a vague wish) is on the table right now, offered by the RA or a roommate in this message or the recent conversation, and nobody has dropped it.
-plan_has_specifics: this RA message states the plan with what each person will do, when, and a check-in time.
-meets_needs: for each roommate, true only if proposal_on_table is true and the plan keeps BOTH of that roommate's must-haves listed above. False if no must-haves are listed.`;
+plan_has_specifics: the plan on the table, merged from the recent messages as in "plan" below, says what each roommate will do and when. It does not need to be repeated in this message, and a check-in time is welcome but not required.
+meets_needs: for each roommate, true only if proposal_on_table is true and the plan keeps BOTH of that roommate's must-haves listed above. False if no must-haves are listed. Read the plan literally: a limit such as "quiet by 10:30" leaves everything before 10:30 free.
+plan: when proposal_on_table is true, the ONE current version of the plan in plain words, at most 40 words, naming who does what and when. Merge the recent messages into it, and where versions differ use the RA's latest wording. Otherwise an empty string.`;
 }
 
 // Returns the tags object, or null if the reply is not valid. Callers must change nothing on null.
@@ -241,6 +242,8 @@ export function parseTags(raw) {
   tags.plan_has_specifics = o.plan_has_specifics === true;
   tags.meets_needs = { alex: m.alex === true, jordan: m.jordan === true };
   if (!tags.proposal_on_table) tags.meets_needs = { alex: false, jordan: false };
+  // The plan in plain words, shown in the sidebar and given to the residents. Empty when no plan is on the table.
+  tags.plan = tags.proposal_on_table && typeof o.plan === "string" ? o.plan.replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/\s+/g, " ").trim().slice(0, 280) : "";
   return tags;
 }
 
@@ -274,7 +277,7 @@ export function updateOpenness(state, tags, difficulty) {
   // A proposal only costs trust when the resident has none yet AND the RA is telling, not asking. A proposal that invites
   // input ("does this work for you?") or comes after the RA earned any trust does not lower anyone.
   const invites = tags.open_question || tags.invites_to_share;
-  if (tags.proposes_solution && !invites) for (const r of addressed) if (state[r] < OPEN_ENOUGH) { delta[r] -= 1; lowered[r] = true; }
+  if (tags.proposes_solution && !invites) for (const r of addressed) if (state[r] < TRUST_EARNED) { delta[r] -= 1; lowered[r] = true; }
 
   for (const r of ["alex", "jordan"]) {
     next[r] = clamp(state[r] + delta[r]);
@@ -307,16 +310,16 @@ export function proposalStanding(history, tags = []) {
   return standing;
 }
 
-// A resident at this openness or more may accept a plan that keeps their must-haves. 1 means "starting to trust the RA":
-// trust has to be earned (a resident at 0 never accepts) but it does not have to be complete.
-export const OPEN_ENOUGH = 1;
+// Trust is earned by the RA (reflecting, validating) and shown in the sidebar and the feedback, but it does not block a plan: a resident
+// at any openness may accept a plan that keeps their must-haves. A resident below this level is "guarded", and the debrief says so.
+export const TRUST_EARNED = 1;
 
 // One of: "exploring", "proposal_pending", "accepted_by_one", "resolved".
 // exploring: no proposal is on the table. proposal_pending: one is, and fewer than one resident has accepted it
 // (also when both accepted but the RA has not yet pinned down what, when and a check-in).
 // accepted_by_one: exactly one resident accepted it. resolved: both accepted it, it has specifics.
-// A resident's acceptance counts only if that resident's openness is at least 2 and the proposal keeps their must-haves,
-// so a hostile, side-taking or lecturing RA (openness stays low) never resolves, whatever the residents say.
+// An acceptance counts only when the resident confirmed a plan that keeps their must-haves (the tagger's verdict) and has not taken it back.
+// Openness does not matter here: an RA who skips building trust can still reach a plan, and the feedback says the residents were guarded.
 export function resolutionState(history, tags = [], openness = {}) {
   const T = tags.length;
   if (!T || !tags[T - 1]?.proposal_on_table) return "exploring";
@@ -345,7 +348,6 @@ export function resolutionState(history, tags = [], openness = {}) {
       else if (g.plan_has_specifics && !g.meets_needs?.[r]) accepted[r] = false;
       else if (!confirms && (HEDGE.test(text) || text.includes("?"))) accepted[r] = false;
     }
-    accepted[r] = accepted[r] && (openness[r] ?? 0) >= OPEN_ENOUGH;
   }
   const count = Number(accepted.alex) + Number(accepted.jordan);
   if (count === 1) return "accepted_by_one";
@@ -367,7 +369,7 @@ export function conversationProgress(state, openness = {}, turnCount = 0) {
   if (turnCount === 0) hint = "Start by saying why you are meeting and that both will get a turn.";
   else if (state === "accepted_by_one") hint = "One resident is on board. Ask the other what they could live with.";
   else if (state === "proposal_pending") hint = "Ask each of them if this works, and settle who, what, when and a check-in.";
-  else if (Math.min(a, j) < OPEN_ENOUGH) {
+  else if (Math.min(a, j) < TRUST_EARNED) {
     const who = a <= j ? "Alex" : "Jordan";
     hint = `${who} is still guarded. Reflect what ${who} said and name the feeling.`;
   } else hint = "Both are listening. Ask what each would be willing to try or give up.";
@@ -378,16 +380,25 @@ export function conversationProgress(state, openness = {}, turnCount = 0) {
 const ACCEPT_STYLE = `To accept, start with "That works for me." then say what you will do and when, in one or two short sentences, with no question and no "but".`;
 
 // The must-haves, the flexible items and what to do when a plan is on the table. Empty if the profile has none.
+// The plan on the table as one plain version, so a resident judges it instead of piecing it together from several messy messages.
+function planBlock(plan) {
+  const t = String(plan || "").trim();
+  if (!t) return "";
+  return `
+THE PLAN ON THE TABLE RIGHT NOW (one current version, in plain words): ${t}
+- Judge this version, not older ones. Compare it with each of your must-haves word for word before you object. A limit such as "quiet by 10:30" leaves everything before 10:30 free. Only object to a must-have it really breaks.
+`;
+}
+
 function needsBlock(p, level, standing) {
   if (!p.mustHaves?.length) return "";
   const list = xs => xs.map((x, i) => `${i + 1}) ${x}`).join(" ");
   let rule;
-  if (level < OPEN_ENOUGH) {
-    rule = "You are not ready to accept any plan yet, even a fair one. Stay guarded until the RA has made you feel heard. But stay fair and human: if what the RA just offered already covers one of your must-haves, say so in a few words instead of repeating the must-have, and never claim a conflict that is not there. Once you have been guarded for a while, say in your own words what would help you trust the RA, such as feeling heard or not being blamed. Do not say how many times you have said something, and do not repeat a sentence you already used.";
-  } else if (standing >= 1) {
-    rule = `A plan that keeps both your must-haves was already on the table for your last turn. You must now either accept it or name ONE specific must-have it fails. Do not repeat an objection you already made, do not offer the same idea back to the RA, and do not stall. ${ACCEPT_STYLE}`;
+  const guarded = level < TRUST_EARNED ? " You are still guarded, so if you accept, do it plainly and say in a few words what would have helped you trust the RA sooner, such as feeling heard or not being blamed. Do not repeat a sentence you already used or count how many times you have said something." : "";
+  if (standing >= 1) {
+    rule = `A plan that keeps both your must-haves was already on the table for your last turn. You must now either accept it or name ONE specific must-have it fails. Do not repeat an objection you already made, do not offer the same idea back to the RA, and do not stall. ${ACCEPT_STYLE}${guarded}`;
   } else {
-    rule = `If the RA's latest message lays out a plan that keeps both your must-haves, accept it now, once you feel heard. If it fails one, name that ONE must-have and nothing else. ${ACCEPT_STYLE}`;
+    rule = `If the RA's latest message lays out a plan that keeps both your must-haves, accept it now. If it already covers one of your must-haves, say so in a few words, and never claim a conflict that is not there. If it fails one, name that ONE must-have and nothing else. ${ACCEPT_STYLE}${guarded}`;
   }
   return `
 WHAT YOU NEED:
@@ -401,7 +412,8 @@ Flexible (you can give on these): ${list(p.flexible || [])}
 
 // openness: 0..3 for the speaker. Defaults to the difficulty's starting level.
 // standing: proposalStanding(...)[speaker], how many of this resident's turns a plan that keeps their must-haves has stood.
-export function mediationPrompt(topic, difficulty, history, speaker, turnCount, profile, openness, raName = "RA", standing = 0) {
+// plan: the tagger's plain-words version of the plan on the table ("" if none).
+export function mediationPrompt(topic, difficulty, history, speaker, turnCount, profile, openness, raName = "RA", standing = 0, plan = "") {
   const speakerKey = speaker.toLowerCase();
   const p = profile[speakerKey];
   const transcript = history.map(h => `${h.sender}: ${h.text}`).join("\n");
@@ -415,7 +427,7 @@ CONVERSATION:
 ${transcript}
 
 ${OPENNESS_MARKER} ${level} of ${OPENNESS_MAX}: you are ${OPENNESS_BANDS[level]}
-${needsBlock(p, level, standing)}
+${planBlock(plan)}${needsBlock(p, level, standing)}
 RULES:
 - Say 1 to 3 short sentences, in a spoken style, the way a college student would talk.
 - No lists.

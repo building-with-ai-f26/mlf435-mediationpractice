@@ -149,6 +149,7 @@ function mockTagReply(prompt) {
     proposal_on_table: proposal,
     plan_has_specifics: proposal && /\b(check in|check-in|next (week|friday))\b/i.test(t),
     meets_needs: { alex: proposal, jordan: proposal },
+    plan: proposal ? t.replace(/\s+/g, " ").slice(0, 200) : "",
   });
 }
 

@@ -5,7 +5,7 @@ import { updateOpenness, startingOpenness, parseTags, buildTaggerPrompt } from "
 const NONE = { addresses: "none", reflective_listening: false, validates_feeling: false, open_question: false, invites_to_share: false, ground_rules: false, proposes_solution: false, takes_side: false, lectures: false };
 const tag = o => ({ ...NONE, ...o });
 // parseTags also returns the resolution fields, all false when the reply has none.
-const RES = { proposal_on_table: false, plan_has_specifics: false, meets_needs: { alex: false, jordan: false } };
+const RES = { proposal_on_table: false, plan_has_specifics: false, meets_needs: { alex: false, jordan: false }, plan: "" };
 const st = (alex, jordan, progress = { alex: 0, jordan: 0 }) => ({ alex, jordan, progress });
 const lv = s => [s.alex, s.jordan];
 
