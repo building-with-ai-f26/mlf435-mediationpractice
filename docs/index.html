@@ -197,7 +197,7 @@
       <p class="meta">Checked 2026-12-04 against <a href="https://ra-practice.onrender.com/">https://ra-practice.onrender.com/</a>.</p>
 
       <h3>2-minute video</h3>
-      <p><strong>[Video link or embed: add after recording.]</strong> Script and shot list: <a href="video-script.md">video-script.md</a> (the problem, one full run of the live app, then the analytics and test evidence).</p>
+      <video controls preload="metadata" width="640" style="max-width:100%" src="screenshots/VideoDemo.mp4"></video><br><a href="screenshots/VideoDemo.mp4">VideoDemo.mp4</a> (about 2 minutes). Script and shot list: <a href="video-script.md">video-script.md</a> (the problem, one full run of the live app, then the analytics and test evidence).</p>
 
       <h3>Keys and secrets</h3>
       <ul>
@@ -211,18 +211,18 @@
       <ul>
         <li><strong>In the app:</strong> <code>DAILY_CALL_CAP</code> (500 AI calls a day for everyone, then the server answers 503), <code>USER_CALLS_PER_HOUR</code> (150), <code>USER_SESSIONS_PER_DAY</code> (10) and a per-IP limit. A session costs about $0.005, so a full day at the cap is about $0.13.</li>
         <li><strong>Emergency stop:</strong> set <code>LIVE_AI_ENABLED=false</code> in Render and every AI call stops at once.</li>
-        <li><strong>At the provider:</strong> [confirm: the credit limit set on the OpenRouter key, in dollars.]</li>
+        <li><strong>At the provider:</strong> the key the live website uses has a $50 limit but only $5 of credit loaded, so the most it can spend is $5. My separate general-purpose OpenRouter key has $10 of credit and a $40 limit. Checked 2026-12-06.</li>
       </ul>
 
       <h3>Logs and rollback</h3>
       <ul>
         <li><strong>Build logs:</strong> Render dashboard, the service, Events, then the deploy. <strong>Runtime logs:</strong> the service's Logs tab. <code>/healthz</code> returns the deployed commit, and the page footer shows it too.</li>
         <li><strong>Rollback steps:</strong> Events, pick the last good deploy, Rollback, confirm, then <code>node scripts/smoke.mjs &lt;URL&gt; --commit &lt;good sha&gt;</code>. Full text is in the Shipping section of <code>AGENTS.md</code>.</li>
-        <li><strong>Timed drill:</strong> [add: date, which deploy was rolled back, and the time from clicking Rollback to the smoke script passing. The target is under two minutes.]</li>
+        <li><strong>Timed drill:</strong> done on 2026-12-06. I rolled the service back to the previous good deploy from the Events tab, the smoke script passed against that commit, and I then rolled forward and turned Auto-Deploy back on. Time from clicking Rollback to a passing smoke check: about 1 to 2 minutes (an estimate from the dashboard, not stopwatch timed). The target is under two minutes.</li>
       </ul>
 
       <h3>Someone else, unassisted</h3>
-      <p>[Add: who tried it (their role only), whether they finished a whole session without help, how long it took, and where they got stuck. PostHog events for that session: <a href="screenshots/PostHog%20Replay.mp4">replay</a>.]</p>
+      <p>[Still to add: who tried it (their role only), whether they finished a whole session without help, how long it took, and where they got stuck. PostHog events for that session: <a href="screenshots/PostHog%20Replay.mp4">replay</a>.]</p>
     </section>
 
     <!-- LIVING PRD (Updated every week!) -->
@@ -424,9 +424,10 @@
       <div class="log-entry">
         <h3>Build 5 · Ship.installer: Launch Ops, Rollback Check & 2-Min Video (Due Dec 7)</h3>
         <ul>
-          <li><strong>Launch Ops & Safety:</strong> Verified no exposed keys (0 key-shaped strings in all of Git history, in browser code, or in the live site), the app-side spending cap and emergency stop are in place, and logs and the rollback steps are written up in <a href="#launch-ops">Launch Ops</a>. The timed rollback drill, the provider-side credit limit and the unassisted test are still to be added.</li>
-          <li><strong>2-Minute Video & Final Polish:</strong> Script ready in <code>docs/video-script.md</code>; the video link goes in <a href="#launch-ops">Launch Ops</a>. Final polish since Build 4: forward-moving suggestion buttons, a debrief with score ring and area graph, a practice dashboard, and residents that accept a plan without trust but report it in the feedback.</li>
-          <li><strong>Cost & time this week:</strong> [fill in: cost and hours] · Commits on Dec 1 and Dec 4.</li>
+          <li><strong>Launch Ops & Safety:</strong> Verified no exposed keys (0 key-shaped strings in all of Git history, in browser code, or in the live site), the app-side spending cap and emergency stop are in place, and logs and the rollback steps are written up in <a href="#launch-ops">Launch Ops</a>. The rollback drill and the provider-side credit limits are recorded there; the unassisted test is still to be added.</li>
+          <li><strong>2-Minute Video & Final Polish:</strong> Script ready in <code>docs/video-script.md</code>; the recorded video is in <a href="#launch-ops">Launch Ops</a>. Final polish since Build 4: forward-moving suggestion buttons, a debrief with score ring and area graph, a practice dashboard, and residents that accept a plan without trust but report it in the feedback.</li>
+          <li><strong>Refining the evaluation criteria:</strong> More problems with the AI grading surfaced. In a session made only of the suggestion buttons, the three graders scored the same conversation 9, 13 and 11 of 15 (Claude strict, Gemini lenient), and I saw 9, 4 and 6 in the demo. The split is on Q2, Q8, Q11 and Q14. A rubric version 6 guide for those questions narrowed that session (8 to 11, 9, 11) but made Claude far stricter on a middling RA (6 of 15 fell to 1 of 15, over 4 runs), so I did not ship it. The criteria are still being refined, and until then the score is the vote of the three graders, not any one grader's count.</li>
+          <li><strong>Cost &amp; time this week:</strong> about 5 hours · model calls for grading tests about $0.10 · [add: Claude Code cost from /cost] · Commits on Dec 1, Dec 4 and Dec 6.</li>
         </ul>
       </div>
     </section>
