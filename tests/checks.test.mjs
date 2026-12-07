@@ -74,3 +74,18 @@ test("a rushed but fair RA is credited: 'you are feeling exhausted' names a feel
   assert.equal(c[15].yes, true);
   assert.equal(codeAnswers([ra("You are right about that, Alex.")])[6].yes, false);
 });
+
+test("a casual restating of what a resident said earns Q4 or Q5; orders and unrelated lines do not", () => {
+  const talk = [res("Alex", "I need the room quiet by 10:30 on weeknights because of my 7am lab."), res("Jordan", "My study group runs until 11:30 on Tuesdays and Thursdays and I can't move it.")];
+  const casual = [...talk, ra("ok so alex u need quiet by 10:30 weeknights cuz of the 7am lab"), ra("jordan ur study group goes til 11:30 tuesday thursday and cant move")];
+  const c = codeAnswers(casual);
+  assert.equal(c[4].yes, true);
+  assert.equal(c[5].yes, true);
+  assert.equal(codeAnswers([...talk, ra("alex, what is going on?")])[4], undefined);
+  assert.equal(codeAnswers([...talk, ra("Alex, stop complaining about the 10:30 quiet time on weeknights.")])[4], undefined);
+});
+
+test("'that sounds tough' counts as naming a feeling", () => {
+  assert.equal(codeAnswers([ra("alex is struggling with sleep, that sounds tough")])[6].yes, true);
+  assert.equal(codeAnswers([ra("that sounds fine")])[6].yes, false);
+});
