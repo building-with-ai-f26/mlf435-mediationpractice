@@ -522,6 +522,12 @@ function updateSidebar() {
     ask.title = `Puts "${st.ask.text}" in your message box`; ask.disabled = DOM.raInput.disabled;
     cardMemory[r] = { level: st.level, needs: st.needsUnlocked, bend: st.bendUnlocked };
   }
+  const planBox = $("plan-box");
+  if (planBox) {
+    const plan = lastTags && lastTags.proposal_on_table ? lastTags.plan : "";
+    planBox.hidden = !plan;
+    $("plan-box-text").textContent = plan || "";
+  }
   const moves = $("coach-moves");
   if (moves) moves.innerHTML = sig.moves.map(m => `<li class="${m.done ? "done" : ""}"><span class="move-mark" aria-hidden="true">${m.done ? "\u2713" : "\u25CB"}</span><span>${esc(m.label)}${m.done ? "" : '<span class="sr-only"> (not yet)</span>'}</span></li>`).join("");
   const bal = $("coach-balance");
@@ -771,7 +777,7 @@ async function send() {
     for (const speaker of speakers) {
       const thread = [...session.turnHistory, raEntry, ...replies];
       const standing = proposalStanding(thread, tagList)[speaker.toLowerCase()];
-      const raw = await call(RESIDENT_MODEL, [{ role: "system", content: mediationPrompt(session.topic, session.difficulty, thread, speaker, turn, session.profiles, openness[speaker.toLowerCase()], session.raName, standing) }]);
+      const raw = await call(RESIDENT_MODEL, [{ role: "system", content: mediationPrompt(session.topic, session.difficulty, thread, speaker, turn, session.profiles, openness[speaker.toLowerCase()], session.raName, standing, tags?.plan || "") }]);
       const cleanText = cleanResponse(raw);
       console.log("[Response raw]", raw);
       console.log("[Response clean]", cleanText);

@@ -1008,3 +1008,9 @@ body.in-chat .chat-footer { display: flex; }
 .trust-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 .trust-chip { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 13px; }
 .trust-block p { font-size: 14px; margin: 4px 0 0; }
+
+/* The plan on the table: one plain version that both residents also read. */
+.plan-box { margin: 8px 0; padding: 8px 10px; border: 1px solid #c9d6ec; background: #eef3fb; border-radius: 8px; }
+.plan-box[hidden] { display: none; }
+.plan-box h3 { margin: 0 0 2px; font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase; color: #2b4a7a; }
+.plan-box-text { margin: 0; font-size: 0.84rem; line-height: 1.35; }

@@ -205,7 +205,7 @@ RA message to label:
 "${raText}"
 
 Reply with JSON only, no other text, in exactly this shape:
-{"addresses":"alex|jordan|both|none","reflective_listening":false,"validates_feeling":false,"open_question":false,"invites_to_share":false,"ground_rules":false,"proposes_solution":false,"takes_side":false,"lectures":false,"proposal_on_table":false,"plan_has_specifics":false,"meets_needs":{"alex":false,"jordan":false}}
+{"addresses":"alex|jordan|both|none","reflective_listening":false,"validates_feeling":false,"open_question":false,"invites_to_share":false,"ground_rules":false,"proposes_solution":false,"takes_side":false,"lectures":false,"proposal_on_table":false,"plan_has_specifics":false,"meets_needs":{"alex":false,"jordan":false},"plan":""}
 
 addresses: who the message is aimed at. "both" if it speaks to both roommates, "none" if neither.
 reflective_listening: restates or summarizes what a roommate said.
@@ -217,8 +217,9 @@ proposes_solution: the RA suggests or orders a specific fix.
 takes_side: the RA backs one roommate over the other.
 lectures: the RA scolds, moralizes or talks down.
 proposal_on_table: a specific plan (real times, amounts or actions, not a vague wish) is on the table right now, offered by the RA or a roommate in this message or the recent conversation, and nobody has dropped it.
-plan_has_specifics: this RA message states the plan with what each person will do, when, and a check-in time.
-meets_needs: for each roommate, true only if proposal_on_table is true and the plan keeps BOTH of that roommate's must-haves listed above. False if no must-haves are listed.`;
+plan_has_specifics: the plan on the table, merged from the recent messages as in "plan" below, says what each roommate will do and when. It does not need to be repeated in this message, and a check-in time is welcome but not required.
+meets_needs: for each roommate, true only if proposal_on_table is true and the plan keeps BOTH of that roommate's must-haves listed above. False if no must-haves are listed. Read the plan literally: a limit such as "quiet by 10:30" leaves everything before 10:30 free.
+plan: when proposal_on_table is true, the ONE current version of the plan in plain words, at most 40 words, naming who does what and when. Merge the recent messages into it, and where versions differ use the RA's latest wording. Otherwise an empty string.`;
 }
 
 // Returns the tags object, or null if the reply is not valid. Callers must change nothing on null.
@@ -241,6 +242,8 @@ export function parseTags(raw) {
   tags.plan_has_specifics = o.plan_has_specifics === true;
   tags.meets_needs = { alex: m.alex === true, jordan: m.jordan === true };
   if (!tags.proposal_on_table) tags.meets_needs = { alex: false, jordan: false };
+  // The plan in plain words, shown in the sidebar and given to the residents. Empty when no plan is on the table.
+  tags.plan = tags.proposal_on_table && typeof o.plan === "string" ? o.plan.replace(/\s*[\u2014\u2013]\s*/g, ", ").replace(/\s+/g, " ").trim().slice(0, 280) : "";
   return tags;
 }
 
@@ -377,6 +380,16 @@ export function conversationProgress(state, openness = {}, turnCount = 0) {
 const ACCEPT_STYLE = `To accept, start with "That works for me." then say what you will do and when, in one or two short sentences, with no question and no "but".`;
 
 // The must-haves, the flexible items and what to do when a plan is on the table. Empty if the profile has none.
+// The plan on the table as one plain version, so a resident judges it instead of piecing it together from several messy messages.
+function planBlock(plan) {
+  const t = String(plan || "").trim();
+  if (!t) return "";
+  return `
+THE PLAN ON THE TABLE RIGHT NOW (one current version, in plain words): ${t}
+- Judge this version, not older ones. Compare it with each of your must-haves word for word before you object. A limit such as "quiet by 10:30" leaves everything before 10:30 free. Only object to a must-have it really breaks.
+`;
+}
+
 function needsBlock(p, level, standing) {
   if (!p.mustHaves?.length) return "";
   const list = xs => xs.map((x, i) => `${i + 1}) ${x}`).join(" ");
@@ -399,7 +412,8 @@ Flexible (you can give on these): ${list(p.flexible || [])}
 
 // openness: 0..3 for the speaker. Defaults to the difficulty's starting level.
 // standing: proposalStanding(...)[speaker], how many of this resident's turns a plan that keeps their must-haves has stood.
-export function mediationPrompt(topic, difficulty, history, speaker, turnCount, profile, openness, raName = "RA", standing = 0) {
+// plan: the tagger's plain-words version of the plan on the table ("" if none).
+export function mediationPrompt(topic, difficulty, history, speaker, turnCount, profile, openness, raName = "RA", standing = 0, plan = "") {
   const speakerKey = speaker.toLowerCase();
   const p = profile[speakerKey];
   const transcript = history.map(h => `${h.sender}: ${h.text}`).join("\n");
@@ -413,7 +427,7 @@ CONVERSATION:
 ${transcript}
 
 ${OPENNESS_MARKER} ${level} of ${OPENNESS_MAX}: you are ${OPENNESS_BANDS[level]}
-${needsBlock(p, level, standing)}
+${planBlock(plan)}${needsBlock(p, level, standing)}
 RULES:
 - Say 1 to 3 short sentences, in a spoken style, the way a college student would talk.
 - No lists.
