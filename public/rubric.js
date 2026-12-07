@@ -7,7 +7,9 @@
 // 5: the grader prompt gets a short decision guide for Q6, Q12, Q13 and Q15 so the three graders apply one standard. No question text changed.
 //    Found by the Build 4 eval: on the middle-quality RAs (rushed-good, average) the graders agreed on only about 50% of questions. A first guide that also
 //    covered Q4, Q5 and Q10 made Claude stricter and hurt agreement (Q10 splits 4 to 8), so those lines were dropped.
-export const RUBRIC_VERSION = 5;
+// 6: code decides Q2, Q6, Q8, Q10, Q11, Q12, Q13, Q14 and Q15 (and vetoes Q9 when the RA gave an order) from the RA's wording (public/checks.js), so all three graders
+//    answer those the same way. The graders still decide Q1, Q3, Q4, Q5 and Q7. Found when one session scored 9, 13 and 11 from the three graders.
+export const RUBRIC_VERSION = 6;
 
 export const RUBRIC = [
   { id: 1, group: "Setting the stage", short: "Explained why you met and that both would speak", good: "Explained why you were meeting and that both would get a turn.", fix: "Open by saying why you are meeting and that both will get a turn.", text: "Did the RA explain why they were meeting and say that both Alex and Jordan would get a chance to speak?", tip: "Start by saying why you are meeting and that each person will get time to speak." },
