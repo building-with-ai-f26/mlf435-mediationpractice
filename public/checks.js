@@ -22,10 +22,11 @@ const RULE_WORDS = /ground rules?|one (person |at )?a time|take turns|taking tur
 const ASKING = /\b(can|could|will|would) (we|you|both)\b|let's|\bagree\b|\bask (you|both)\b|i('d| would) (like|ask)|\bplease\b|before we (start|begin|go|dive)/i;
 const FEELING = /\b(frustrat\w*|exhaust\w*|tired|worn|stress\w*|worr\w*|anxious|overwhelm\w*|upset|hurt|ignored|angry|annoy\w*|uncomfortable|rough|hard|difficult|unheard|disrespect\w*|stuck|torn|nervous|lonely|sad|drained|burn\w* out)\b/i;
 const REFLECT_STEM = /\b(sounds like|sounds as if|i hear|i'm hearing|i am hearing|seems like|it seems|must (be|feel)|that('s| is) (got to be|has to be))\b/i;
+const YOU_FEEL = /\b(you are|you're|you feel|you seem|you must be|you've been|feeling)\b/i;
 const OPEN_Q = /\b(what|how)\b(?! about\b)(?! if\b)|\b(tell me|help me understand|walk me through)\b|\bcan you (tell|describe|share|explain)\b|\bcould you (tell|describe|share|explain)\b/i;
 const IDEAS_Q = /\b(what|which) (ideas|options|solutions|ways)\b|what (could|would|might) (help|work|make this work)|how (could|can|might) (we|you|the two of you|each of you)\b|\bany ideas\b|what would you (suggest|propose)/i;
-const TRY_Q = /\b(give up|willing|try|change|compromise|let go|flexible|bend)\b/i;
-const FOLLOW_UP = /check[- ]?in|follow[- ]?up|check back|touch base|revisit|roommate living agreement|\bRLA\b|come (find|see|talk to) me|reach out|let me know if|if anything (comes up|changes)|further support|talk again|meet again|next (week|friday|monday|tuesday|wednesday|thursday|saturday|sunday)/i;
+const TRY_Q = /\b(give up|willing|try|change|compromise|let go|flexible|bend|would it be possible|open to|could you (adjust|shift|move|switch))\b/i;
+const FOLLOW_UP = /check[- ]?in|follow[- ]?up|check back|touch base|revisit|roommate living agreement|\bRLA\b|come (find|see|talk to) me|reach out|let me know if|if anything (comes up|changes)|further support|confirm with (both|you)|get back to (you|both)|i('ll| will) (check|let you know|follow)|talk again|meet again|next (week|friday|monday|tuesday|wednesday|thursday|saturday|sunday)/i;
 const ORDER = /\b(you|both of you|you both) (should|must|have to|ought to|are required to)\b|\byou need to\b|non-negotiable|\bstop (it|doing|playing|making)\b/i;
 
 const SIDE = /\b(you('re| are) (right|wrong|being (unreasonable|selfish|rude|inconsiderate))|(alex|jordan)('s| is) (right|wrong|being (unreasonable|selfish|rude|inconsiderate))|(alex|jordan)('s| is) (the one|at fault|to blame)|(it's|it is) (alex|jordan)('s| s) fault|i (agree|side) with (alex|jordan)|(alex|jordan) (should|needs to) (just )?(stop|learn|grow up))\b/i;
@@ -36,6 +37,7 @@ const WHEN = /\b(when|by when|what time|which day|what day)\b/i;
 const TIME = /\b\d{1,2}(:\d\d)?\s?(am|pm|a\.m\.|p\.m\.)\b|\b\d{1,2}:\d\d\b|\btonight\b|\btomorrow\b|\bevery\b|\beach (night|day|week|morning|evening)\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|\bweekdays?\b|\bweekends?\b|\bby (the )?end of\b|\bstarting\b|\bfrom now on\b/i;
 const COMMIT = /\b(will|'ll|agree|agrees|agreed|plan|going to|from now on|starting|uses|keeps|wears|cleans|takes|puts|turns)\b/i;
 const NAMES = /\b(alex|jordan|you|each|both)\b/i;
+const mentionsResident = s => /\b(alex|jordan)\b/i.test(s);
 const mentions = (s, name) => new RegExp(`\\b${name}\\b`, "i").test(s) || /\b(both|each of you|you two|the two of you|everyone)\b/i.test(s);
 
 const firstMatch = (list, test) => list.find(test);
@@ -51,7 +53,7 @@ export function codeAnswers(history) {
   const rule = firstMatch(ss, s => RULE_WORDS.test(s) && ASKING.test(s));
   rule ? yes(2, rule) : no(2);
 
-  const feel = firstMatch(ss, s => !s.endsWith("?") && REFLECT_STEM.test(s) && FEELING.test(s));
+  const feel = firstMatch(ss, s => !s.endsWith("?") && (REFLECT_STEM.test(s) || (YOU_FEEL.test(s) && mentionsResident(s))) && FEELING.test(s));
   feel ? yes(6, feel) : no(6);
 
   const open = asks.filter(s => OPEN_Q.test(bare(s)));

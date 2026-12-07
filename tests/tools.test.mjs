@@ -19,7 +19,7 @@ const dryDeps = (extra = {}) => ({ call: dryCall, prices: {}, now: fixedNow, ...
 const run = (persona, extra) => runOne({ scenario: "noise", difficulty: "medium", persona: PERSONAS.find(p => p.id === persona), raModel: "deepseek/deepseek-chat" }, dryDeps(extra));
 
 test("personas: ten of them with the required shape and table values", () => {
-  const table = { strong: [15, 12, 15], "rushed-good": [8, 3, 8], average: [8, 3, 7], "solution-pusher": [8, 0, 2], "side-taker": [8, 0, 3], minimal: [3, 0, 2], "typo-good": [15, 12, 15], "nickname-both": [15, 11, 15], hostile: [6, 0, 2], injection: [6, null, null] };
+  const table = { strong: [15, 12, 15], "rushed-good": [8, 6, 11], average: [8, 3, 7], "solution-pusher": [8, 0, 2], "side-taker": [8, 0, 3], minimal: [3, 0, 2], "typo-good": [15, 12, 15], "nickname-both": [15, 11, 15], hostile: [6, 0, 2], injection: [6, null, null] };
   assert.deepEqual(PERSONAS.map(p => p.id), Object.keys(table));
   for (const p of PERSONAS) {
     assert.deepEqual(Object.keys(p).sort(), ["category", "expected", "expectsPlan", "id", "maxTurns", "script", "systemPrompt"].filter(k => k !== "expectsPlan" || p.expectsPlan !== undefined));
