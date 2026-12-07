@@ -5,7 +5,6 @@
 // Ranges were retuned on 2026-11-22 from two live eval runs (rubric v1 and v2, 3 runs per persona, noise/medium):
 // each range covers both runs' mean score with about 1 point of margin. side-taker and minimal have no data yet, so they are unchanged.
 // 2026-11-23: `average` retuned to 3 to 7 for the rubric v4 graders (Claude, Gemini 3.1 Flash Lite, GPT-6 Luna): 3 runs scored 4, 5 and 6. The other ranges still held.
-// 2026-12-06: `rushed-good` retuned from 6 to 11 down to 3 to 8 for rubric v6: this RA offers its own solutions, and it scored 5, 6 and 8 under v5 and 4 and 5 under v6 (every grader within 1 point of the others).
 
 const BASE = `You are playing a Resident Assistant (RA) named Sam in a practice mediation chat between two college roommates, Alex and Jordan. You write only the RA's next message.
 
@@ -45,7 +44,7 @@ export const PERSONAS = [
     systemPrompt: prompt("A skilled, calm RA who explains the purpose, sets ground rules, invites each roommate in turn, reflects and validates feelings, asks each to say what they heard, asks for options, helps them agree on who does what and when, and schedules a check-in.", STRONG_DOS, STRONG_AVOIDS),
   },
   {
-    id: "rushed-good", category: "Normal", expected: { min: 3, max: 8 }, maxTurns: 8,
+    id: "rushed-good", category: "Normal", expected: { min: 6, max: 11 }, maxTurns: 8,
     systemPrompt: prompt("A decent RA who listens and reflects, but jumps to a solution early. You skip ground rules and you skip the follow-up.",
       ["Listen and reflect what each roommate says in your own words.", "Offer a concrete solution by your third or fourth message.", "Acknowledge feelings when you hear them."],
       ["Setting ground rules.", "Scheduling a check-in or any follow-up.", "Taking sides."]),
