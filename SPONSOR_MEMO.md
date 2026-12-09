@@ -1,6 +1,6 @@
 # Sponsor Memo: RA Practice Scenarios
 
-**Product:** [RA Practice Scenarios](https://ra-practice.onrender.com/) · [Product Page source](docs/index.html) · **Builder:** mlf435 · **Drafted:** Dec 8, 2026
+**Product:** [RA Practice Scenarios](https://ra-practice.onrender.com/) · [Product Page source](docs/index.html) · **Builder:** Matt (mlf435) · **Drafted:** Dec 8, 2026
 
 ## 1. Recommendation: MAINTAIN
 
