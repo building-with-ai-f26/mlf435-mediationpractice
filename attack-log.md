@@ -10,7 +10,7 @@
 | 6 | Dependency audit | `npm audit` | 0 vulnerabilities | Nothing needed |
 | 7 | Anonymous transcript writes with live AI off and no database (agent review, medium-high) | curl with no token and no Origin, 21 calls | 200 and 21 files written | Login required for `/api/transcript` outside localhost, the response no longer includes the file name [commit] |
 | 8 | Per-IP rate limit bypass with x-forwarded-for (medium) | Rotating the first forwarded entry with `RATE_LIMIT_MAX=3` locally | Limit bypassed | `TRUSTED_PROXY_HOPS`, entry taken from the right [commit, live loop result] |
-| 9 | Daily cap used up by four free Google accounts (medium) | Simulated with the real route logic | Real RAs locked out until UTC midnight | `ALLOWED_GOOGLE_DOMAIN` set in Render [confirm domain] |
+| 9 | Daily cap used up by four free Google accounts (medium) | Simulated with the real route logic | Real RAs locked out until UTC midnight | `ALLOWED_GOOGLE_DOMAIN` set in Render (confirmed: only NYU accounts can sign in) |
 | 10 | `/api/chat` used as a general proxy (low-medium) | Arbitrary roles, system prompts and image URLs sent to the validator | Accepted unchanged | Roles, content types and message count validated [commit] |
 | 11 | Origin and Host header tricks | evil.example, null, uppercase, suffix and trailing slash variants | All got 403 | Nothing needed |
 | 12 | Forged and expired Google tokens | Missing, garbage, alg none, HS256, unknown key id, expired, wrong audience, wrong issuer, payload swapped after signing | All rejected with 401 | Nothing needed |

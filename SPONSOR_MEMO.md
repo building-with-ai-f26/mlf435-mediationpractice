@@ -31,6 +31,6 @@ Keep it running at near-zero cost for 30 days and test it with more RAs before i
 ## 5. Risks and next 30 days
 
 - **Security** (reproduced locally Dec 8, fixes unmerged): the per-IP limit can be bypassed with a forged `x-forwarded-for` header; `/api/chat` accepts arbitrary message roles and image links; anonymous transcript writes work when there is no database (the live app has one).
-- **Operational and cost:** slow wake-up on the free instance; limits reset on restart; grading checks can be gamed. Calls are capped at 500 a day (about $0.13), but a few accounts could use it up.
+- **Operational and cost:** slow wake-up on the free instance; limits reset on restart; grading checks can be gamed. Calls are capped at 500 a day (about $0.13), and sign-in is limited to NYU Google accounts.
 
 **Plan.** Days 1 to 7: merge the security fixes. Days 8 to 21: retest with the tester, then 5 RAs run two sessions each. Days 15 to 25: an experienced RA grades 5 transcripts. Days 26 to 30: decide. **Invest** if at least 4 of 5 RAs finish unaided, 3 return, and a human grader is within 2 points of the app. **Sunset** if RAs do not return.
