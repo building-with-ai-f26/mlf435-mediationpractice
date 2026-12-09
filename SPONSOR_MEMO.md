@@ -19,6 +19,7 @@ PostHog counts accounts, not people: 4 signed-in accounts have used the live app
 
 - **Outside user:** one NYU RA finished a whole session without help in about 6 minutes, and got stuck developing a plan. A fix shipped afterwards; they have not retried it.
 - **Replay** ([39 seconds, Dec 9](docs/screenshots/replay-2026-12-09-product-page.mp4)): a visitor reading the Product Page. They scroll to the Launch Ops section and select text, and never open the app or the demo. No recording of an RA mediating exists, so the replays show readership, not use.
+- **Tester session recording** (Dec 9, about 18 minutes, not published because it shows the tester's name): two sessions on the version before the Build 5 plan fixes. The tester used all 15 messages in the second one without reaching a plan, and the app flagged "a solution came before both felt heard". That is the problem the plan box targets, so this recording is a baseline, not a test of the fix. Retesting on the new version is the first item below.
 
 ## 3. Costs
 
@@ -58,7 +59,7 @@ Spending is bounded: 500 AI calls a day (about $0.13), and the live key has only
 | Days | Plan |
 |---|---|
 | 1 to 7 | Merge the three security fixes; confirm the sign-in domain limit in Render |
-| 8 to 21 | Have 5 RAs each run two sessions, including the original tester |
+| 8 to 21 | Retest with the tester on the new plan fixes, then 5 RAs each run two sessions |
 | 15 to 25 | One experienced RA or supervisor grades 5 transcripts by hand; compare with the app |
 | 26 to 30 | Decide |
 
