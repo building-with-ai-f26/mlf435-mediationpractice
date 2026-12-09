@@ -1,6 +1,6 @@
 # Sponsor Memo: RA Practice Scenarios
 
-**Product:** [RA Practice Scenarios](https://ra-practice.onrender.com/) · [Product Page source](docs/index.html) · **Builder:** Matt (mlf435) · **Drafted:** Dec 8, 2026
+**Product:** [RA Practice Scenarios](https://ra-practice.onrender.com/) · [Product Page source](docs/index.html) · **Builder:** Matt (mlf435) · **Drafted:** Dec 9, 2026
 
 ## 1. Recommendation: MAINTAIN
 
@@ -43,6 +43,8 @@ Spending is bounded: 500 AI calls a day (about $0.13), and the live key has only
 | People struggled to reach a plan | The tester, plus simulated casual RAs (2 of 8 reached one) | Added a "Plan on the table" box: 8 of 17. Small sample, not retested with the RA |
 | An earlier trust fix was missing from a merged pull request | Found while checking the plan change | Shipped it with that change |
 | Security review found five issues | Agent review on a local server, plus two-account tests live | Access control and rate limits held. Some fixes never merged (below) |
+
+**What the checks caught and missed:** the 426 offline tests and the 40-point scorecard caught grader disagreement, filler replies and the security findings. They measure grading and output quality, not whether a person can reach a plan; a real RA found that, and the plan box is the response.
 
 ## 5. Risks and next 30 days
 
