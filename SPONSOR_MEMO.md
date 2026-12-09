@@ -12,10 +12,10 @@ Keep it running at near-zero cost for 30 days and test it with more RAs before i
 |---|---|
 | Visitors, all time (active users, all traffic, may include my own testing) | 43, across 61 browsing sessions |
 | Last 7 days (read Dec 8) | 13 browsing sessions, 18 pageviews |
-| Workflow starts (`session_started`, live app) | 58, by 4 people |
-| Workflow completions (`debrief_viewed`, live app) | 32, by 4 people (55% of starts) |
+| Workflow starts (`session_started`, live app) | 58, by 4 accounts |
+| Workflow completions (`debrief_viewed`, live app) | 32, by 4 accounts (55% of starts) |
 
-Only 4 people have ever used the live app, and that count includes me, so most of the 58 starts are likely mine.
+PostHog counts accounts, not people: 4 signed-in accounts have used the live app, including mine. Two further testers used my account, so their sessions are counted under me. Most of the 58 starts are my own testing.
 
 - **Outside user:** one NYU RA finished a whole session without help in about 6 minutes, and got stuck developing a plan. A fix shipped afterwards; they have not retried it.
 - **Replay** ([39 seconds, Dec 9](docs/screenshots/replay-2026-12-09-product-page.mp4)): a visitor reading the Product Page. They scroll to the Launch Ops section and select text, and never open the app or the demo. No recording of an RA mediating exists, so the replays show readership, not use.
