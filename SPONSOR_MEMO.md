@@ -18,7 +18,7 @@ Keep it running at near-zero cost for 30 days and test it with more RAs before i
 | Build tokens (Claude Code) | $53.51 | $51.65 on Dec 6, plus $1.86 this session |
 | API calls (OpenRouter) | $26.70 | $26.62 build and testing key, $0.08 live-site key |
 | Cost per completed task | about $0.003 | $0.083 live-site key ÷ 32 debriefs |
-| Hosting per month | $0 | Render free instance |
+| Hosting per month | $0 | Render, Neon and PostHog free plans |
 | My hours | 27 | Builds 1 to 5 |
 | **Total** | **about $80 and 27 hours** | |
 
