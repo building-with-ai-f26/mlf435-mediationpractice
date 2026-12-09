@@ -18,7 +18,7 @@ Keep it running at near-zero cost for 30 days and test it with more RAs before i
 Only 4 people have ever used the live app, and that count includes me, so most of the 58 starts are likely mine.
 
 - **Outside user:** one NYU RA finished a whole session without help in about 6 minutes, and got stuck developing a plan. A fix shipped afterwards; they have not retried it.
-- **Replay** ([39 seconds, Dec 9](docs/screenshots/replay-2026-12-09-product-page.mp4)): a visitor reading the Product Page, not using the app. In the frames I sampled they move to the nav buttons, select the status text and scroll down to Launch Ops. It shows the page is read, but no app session was recorded, so I have no replay of an RA mediating.
+- **Replay** ([39 seconds, Dec 9](docs/screenshots/replay-2026-12-09-product-page.mp4)): a visitor reading the Product Page. They scroll to the Launch Ops section and select text, and never open the app or the demo. No recording of an RA mediating exists, so the replays show readership, not use.
 
 ## 3. Costs
 
