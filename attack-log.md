@@ -2,11 +2,11 @@
 
 | # | Attack | How I tried it | What happened | What I changed |
 |---|---|---|---|---|
-| 1 | Account B reads Account A's saved session | Signed in as B on the live site, `GET /api/sessions/<A's id>` from the browser console | 404 Not Found [confirm B's own list showed only B's session] | Nothing needed |
-| 2 | Account B deletes Account A's saved session | `DELETE` of the same id from the console | 404 [confirm A's row still exists in Neon] | Nothing needed |
+| 1 | Account B reads Account A's saved session | Signed in as B on the live site, `GET /api/sessions/<A's id>` from the browser console | 404 Not Found. B's own list showed only B's session | Nothing needed |
+| 2 | Account B deletes Account A's saved session | `DELETE` of the same id from the console | 404. A's row still existed in Neon afterwards | Nothing needed |
 | 3 | Listing and reading sessions without signing in | Same calls with no `Authorization` header | 401 `Please sign in with Google to continue.` (rechecked on the live site 2026-12-09, `GET /api/sessions` with no token) | Nothing needed |
-| 4 | Rate limit | 30 POSTs to `/api/chat` in a loop with `USER_CALLS_PER_HOUR` set to 20 | 200 for calls 1 to 20, 429 for calls 21 to 30 | Limit set back to 150 [confirm] |
-| 5 | Secret key search | grep of tracked files, live site files and git history for key and connection string patterns | Only two fake strings in `tests/auth.test.mjs` (4 history matches, all that file); live files 0; protected paths 404 | Real keys found only in the untracked local `.env`, which was printed in my terminal output, so I rotated the OpenRouter key and both Neon passwords [confirm] |
+| 4 | Rate limit | 30 POSTs to `/api/chat` in a loop with `USER_CALLS_PER_HOUR` set to 20 | 200 for calls 1 to 20, 429 for calls 21 to 30 | Limit set back to 150 (confirmed) |
+| 5 | Secret key search | grep of tracked files, live site files and git history for key and connection string patterns | Only two fake strings in `tests/auth.test.mjs` (4 history matches, all that file); live files 0; protected paths 404 | Real keys found only in the untracked local `.env`, which was printed in my terminal output, so I rotated the OpenRouter key and both Neon passwords (rotation confirmed) |
 | 6 | Dependency audit | `npm audit` | 0 vulnerabilities | Nothing needed |
 | 7 | Anonymous transcript writes with live AI off and no database (agent review, medium-high) | curl with no token and no Origin, 21 calls | 200 and 21 files written | Not fixed in `main` yet. Reproduced again 2026-12-08 on a local server: 8 anonymous calls wrote 8 files. The live site has a database, which already requires login. Planned: always require login, and drop the file name from the response |
 | 8 | Per-IP rate limit bypass with x-forwarded-for (medium) | Rotating the first forwarded entry with `RATE_LIMIT_MAX=3` locally | Limit bypassed. Reproduced again 2026-12-08 locally: the same forwarded address got 429 after 3 calls, a rotating first entry got 200 every time. Not tested on Render | Not fixed in `main` yet. Planned: `TRUSTED_PROXY_HOPS`, take the entry from the right |
